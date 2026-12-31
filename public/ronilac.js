@@ -13,8 +13,9 @@ const sc=new T.Scene(),cam=new T.PerspectiveCamera(20,1,.1,60),root=new T.Group(
  const pm=new T.PMREMGenerator(r);sc.environment=pm.fromScene(e,.025).texture;pm.dispose()}
 const key=new T.DirectionalLight("#f2fcff",2.3);key.position.set(-1.6,4,3.2);sc.add(key);
 const rim=new T.DirectionalLight("#59d8ff",3.2);rim.position.set(2.2,2.2,-3.4);sc.add(rim);const rm2=new T.DirectionalLight("#3aa8ff",1.6);rm2.position.set(-3,.6,-2.6);sc.add(rm2);
+const v=(x,y,z)=>new T.Vector3(x,y,z);
 /* zajedničko svim materijalima: zamah nogama, odsjaj valova, napuhivanje pri oblačenju */
-const G={uT:{value:0},uK:{value:.25},uC:{value:1},uB:{value:new T.Color("#0866a6")}};
+const G={uF:{value:0},uA:{value:0},uN:{value:0},uS:{value:99},uP:{value:0},uT:{value:0},uK:{value:.25},uC:{value:1},uB:{value:new T.Color("#0866a6")}};
 /* boje krojeva računaju se po položaju na tijelu, pa su rubovi uvijek oštri */
 const KROJ={odijelo:`float ax=abs(vP.x);float bk=step(vP.z,0.);
  float side=smoothstep(.0015,-.0015,abs(vP.z+.006)-.030-.012*sin(vP.y*7.))*step(.10,ax)*step(vP.y,1.33);
@@ -31,19 +32,29 @@ const KROJ={odijelo:`float ax=abs(vP.x);float bk=step(vP.z,0.);
  peraje:`vec3 q=vec3(abs(vP.x),vP.y,vP.z)-vec3(.150,-.075,.045);vec3 u=vec3(.0812,-.9685,.2343);vec3 v=normalize(cross(u,vec3(0.,0.,1.)));if(v.x<0.)v=-v;float a=dot(q,u),b=abs(dot(q,v));float W=.050+.058*pow(clamp((a+.02)/.40,0.,1.),.8);
   float dk=max(smoothstep(.034,.032,a),smoothstep(W-.0085,W-.0070,b));vec3 y=mix(vec3(1.,.56,.012),vec3(1.,.30,.004),clamp((a-.1)/.4,0.,1.));diffuseColor.rgb=mix(y,vec3(.010,.013,.017),dk);`,
  tijelo:`if(uH.x>.5&&vP.y<1.505&&vP.y>.16&&!(abs(vP.x)>.30&&vP.y<.925))discard;if(uH.y>.5&&vP.y<.20)discard;if(uH.z>.5&&abs(vP.x)>.30&&vP.y<.93)discard;diffuseColor.rgb=vec3(.125,.20,.26);`};
+/* lijeva ruka se diže do inflatora: rame pa lakat, isti račun u sjenčalu i ovdje (za crijevo) */
+const RUKA=`uniform float uA;
+vec3 okz(vec3 v,float a){float c=cos(a),s=sin(a);return vec3(v.x*c-v.y*s,v.x*s+v.y*c,v.z);}
+vec3 oky(vec3 v,float a){float c=cos(a),s=sin(a);return vec3(v.x*c+v.z*s,v.y,-v.x*s+v.z*c);}
+void ruka(inout vec3 p,inout vec3 n){if(uA<=0.||p.x<.10||p.y>1.56)return;vec3 S=vec3(.178,1.405,-.012),L=vec3(.285,1.135,-.030);
+ float t=dot(p-S,normalize(L-S))/.291,m=max(smoothstep(-.095,-.055,p.x-.178-(1.405-p.y)*.396),smoothstep(.235,.262,p.x)),u=smoothstep(-.12,.42,t)*m*uA,e=smoothstep(.62,1.42,t)*m*uA;
+ p=L+oky(okz(p-L,e*2.27),0.);n=okz(n,e*2.27);p=S+oky(okz(p-S,u*1.36),-u*.38);n=oky(okz(n,u*1.36),-u*.38);}
+`;
+const rukaJS=(p,A)=>{const S=v(.178,1.405,-.012),L=v(.285,1.135,-.03),Z=v(0,0,1);p=p.clone().sub(L).applyAxisAngle(Z,A*2.27).add(L);return p.sub(S).applyAxisAngle(Z,A*1.36).applyAxisAngle(v(0,1,0),-A*.38).add(S)};
 const HD={uH:{value:new T.Vector3()}};
 function patch(m,own){m.onBeforeCompile=s=>{Object.assign(s.uniforms,HD);Object.assign(s.uniforms,G,own);
- s.vertexShader="uniform float uT,uK,uI;varying vec3 vW,vP;varying float vUp;\n"+s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
- vP=position;transformed+=objectNormal*uI*.10;{float h=max(0.,.92-MY),sd=MX>0.?1.:-1.;float a=sin(uT*(1.4+uK*5.)-h*1.5+(sd>0.?0.:3.1416));transformed.z+=a*uK*pow(h,1.45)*.33;float q=smoothstep(1.35,.8,MY)*smoothstep(.17,.32,abs(MX));transformed.z+=sin(uT*.9+sd)*.018*q;transformed.y+=sin(uT*1.1)*.004*q;}`.replaceAll("MY",own.off?"(position.y+"+own.off.y.toFixed(3)+")":"position.y").replaceAll("MX",own.off?"(position.x+"+own.off.x.toFixed(3)+")":"position.x"))
+ s.vertexShader=RUKA+"uniform float uT,uF,uN,uK,uI;varying vec3 vW,vP;varying float vUp;\n"+s.vertexShader.replace("#include <beginnormal_vertex>","#include <beginnormal_vertex>\n"+(own.kroj&&/tijelo|odijelo|rukavice/.test(own.kroj)?"{vec3 rp=position;ruka(rp,objectNormal);}":"")).replace("#include <begin_vertex>",`#include <begin_vertex>
+ vP=position;transformed+=objectNormal*uI*.10;{float h=max(0.,.92-MY),sd=MX>0.?1.:-1.;float a=sin(uF-h*1.5+(sd>0.?0.:3.1416));transformed.z+=a*uK*pow(h,1.45)*.33;float q=smoothstep(1.35,.8,MY)*smoothstep(.17,.32,abs(MX));transformed.z+=sin(uT*.9+sd)*.018*q;transformed.y+=sin(uT*1.1)*.004*q;}${own.kroj==="prsluk"?"transformed+=objectNormal*uN*.024*smoothstep(.10,.16,abs(position.x));":""}${own.kroj&&/tijelo|odijelo|rukavice/.test(own.kroj)?"{vec3 rn=vec3(0.);ruka(transformed,rn);}":""}`.replaceAll("MY",own.off?"(position.y+"+own.off.y.toFixed(3)+")":"position.y").replaceAll("MX",own.off?"(position.x+"+own.off.x.toFixed(3)+")":"position.x"))
   .replace("#include <project_vertex>","#include <project_vertex>\n vW=(modelMatrix*vec4(transformed,1.)).xyz;vUp=normalize((modelMatrix*vec4(objectNormal,0.)).xyz).y;");
- s.fragmentShader="uniform float uT,uI,uC;uniform vec3 uB,uH;varying vec3 vW,vP;varying float vUp;\n"+s.fragmentShader
+ s.fragmentShader="uniform float uT,uI,uC,uS,uP;uniform vec3 uB,uH;varying vec3 vW,vP;varying float vUp;\n"+s.fragmentShader
   .replace("#include <color_fragment>",`#include <color_fragment>
   #ifdef USE_COLOR_ALPHA
   {${KROJ[own.kroj]||""}}
   #endif`)
   .replace("#include <roughnessmap_fragment>","#ifdef USE_COLOR_ALPHA\n float roughnessFactor=roughness*vColor.a;\n#else\n float roughnessFactor=roughness;\n#endif")
   .replace("#include <opaque_fragment>",`{vec2 q=vW.xz*5.+vec2(vW.y*1.3,vW.y*.8);float c=0.;for(int i=0;i<3;i++){float f=float(i);q+=vec2(sin(q.y*1.7+uT*.9+f),cos(q.x*1.5-uT*.7+f*2.));c+=abs(sin(q.x+q.y*.6));}c=pow(1.-c/3.,3.)*3.2;outgoingLight+=vec3(.55,.95,1.)*c*uC*(.10+.9*smoothstep(-.1,.9,vUp))*.34;
-   float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);outgoingLight+=vec3(.12,.55,.75)*fr*.20;outgoingLight+=vec3(.45,.95,1.)*uI*1.6;}
+   float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);outgoingLight+=vec3(.12,.55,.75)*fr*.20;outgoingLight+=vec3(.45,.95,1.)*uI*1.6;
+   if(uS<50.){float d=vW.y-uS-(.020*sin(vW.x*4.2+uP*2.1)+.011*sin(vW.x*9.-uP*3.1));outgoingLight=mix(outgoingLight,outgoingLight*vec3(.42,.78,.92)+vec3(0.,.016,.028),smoothstep(.004,-.004,d));outgoingLight+=vec3(.6,.72,.75)*smoothstep(.012,.002,abs(d));}}
   #include <opaque_fragment>`)};m.customProgramCacheKey=()=>"r"+(own.kroj||"")+(own.off?own.off.x+"_"+own.off.y:"");return m}
 const M=(o,off,kroj)=>{const u={uI:{value:0}};if(off)u.off=off;if(kroj)u.kroj=kroj;const m=patch(new T.MeshPhysicalMaterial(o),u);m.userData.u=u;return m};
 const sets={};const add=(k,...a)=>{(sets[k]=sets[k]||{g:new T.Group(),m:[]}).g.add(...a);a.forEach(x=>x.traverse(y=>{if(y.material&&y.material.userData.u)sets[k].m.push(y.material.userData.u.uI)}));return a[0]};
@@ -57,7 +68,7 @@ add("PER",part("peraje",{clearcoat:.35,clearcoatRoughness:.3}));add("BCD",part("
 add("MAS",part("maska",{clearcoat:.5}),part("remen",{}));{const g=part("staklo",{});g.material.dispose();g.geometry.deleteAttribute("color");g.material=M({color:"#6fd0ee",roughness:.03,metalness:.75,transparent:true,opacity:.62,envMapIntensity:1.7});g.renderOrder=3;add("MAS",g)}
 add("olovo",part("olovo",{}));
 /* tvrdi dijelovi */
-const v=(x,y,z)=>new T.Vector3(x,y,z),blk={color:"#11161b",roughness:.45},chr={color:"#e6eef2",metalness:1,roughness:.16},yel={color:"#ffc21a",roughness:.35,clearcoat:.6};
+const blk={color:"#11161b",roughness:.45},chr={color:"#e6eef2",metalness:1,roughness:.16},yel={color:"#ffc21a",roughness:.35,clearcoat:.6};
 const at=(geo,o,x,y,z,rx=0,ry=0,rz=0)=>{geo.rotateX(rx);geo.rotateY(ry);geo.rotateZ(rz);geo.translate(x,y,z);return new T.Mesh(geo,M(o))};
 const hose=(pts,rad,o,rib)=>{const n=rib?150:70,g=new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>v(...p))),n,rad,rib?10:9);if(rib){const p=g.attributes.position,nn=g.attributes.normal;for(let i=0;i<p.count;i++){const s=Math.floor(i/11),k=Math.sin(s*1.55)*rad*.17;p.setXYZ(i,p.getX(i)+nn.getX(i)*k,p.getY(i)+nn.getY(i)*k,p.getZ(i)+nn.getZ(i)*k)}g.computeVertexNormals()}return new T.Mesh(g,M(o))};
 const cyl=(a,b,h,s=32)=>new T.CylinderGeometry(a,b,h,s),H=Math.PI/2;
@@ -83,6 +94,14 @@ add("kom",at(cyl(.030,.030,.013,36),{color:"#11171c",roughness:.4},-.368,.915,.0
 for(const k of ["RE","BCD","boca"])sets[k].g.traverse(m=>{const g=m.geometry;if(!g||!g.index||(k==="BCD"&&g.attributes.color))return;g.scale(-1,1,1);const i=g.index.array;for(let j=0;j<i.length;j+=3){const t=i[j];i[j]=i[j+1];i[j+1]=t}g.index.needsUpdate=true});
 /* mjehurići iz regulatora */
 const bb=[];{const g=new T.SphereGeometry(1,14,10),m=new T.MeshPhysicalMaterial({color:"#dff8ff",transparent:true,opacity:.42,roughness:.02,metalness:.5,depthWrite:false});for(let i=0;i<14;i++){const b=new T.Mesh(g,m);b.visible=false;b.userData={o:i/14,x:Math.sin(i*7.3),z:Math.cos(i*3.1)};fig.add(b);bb.push(b)}}
+/* inflator na svom zglobu + mjehurići zraka koji izlaze iz njega */
+const INF=new T.Group(),IA=v(.085,1.478,.02),IK=v(.121,1.172,.188);{const L=sets.BCD.g.children.slice(5,9);L.forEach(m=>{m.geometry.translate(-IA.x,-IA.y,-IA.z);INF.add(m)});INF.position.copy(IA);sets.BCD.g.add(INF)}
+function digni(A){G.uA.value=A;const q=v(.345,.80,.065),a=IK.clone().sub(IA),b=rukaJS(q,A).sub(IA),e=Math.min(1,Math.max(0,A/.75)),k=e*e*(3-2*e);INF.quaternion.identity().slerp(new T.Quaternion().setFromUnitVectors(a.clone().normalize(),b.clone().normalize()),k);INF.scale.setScalar(1+(b.length()/a.length()-1)*k);
+ /* lampa je u istoj ruci, pa ide s njom */
+ const g=sets.lam.g;g.quaternion.setFromAxisAngle(v(0,1,0),-A*.38).multiply(new T.Quaternion().setFromAxisAngle(v(0,0,1),A*3.63));g.position.copy(rukaJS(v(0,0,0),A))}
+const zr=[];for(let i=0;i<46;i++){const b=new T.Mesh(bb[0].geometry,bb[0].material);b.visible=false;sc.add(b);zr.push(b)}
+/* razina mora u kadru (za pozadinu): s = visina površine, H = visina kadra, 0 = nema površine */
+const KAD={s:0,H:0,t:0};
 Object.values(sets).forEach(s=>{s.g.visible=false;s.k=0;s.on=false;fig.add(s.g)});
 /* stanje i kadar */
 let host=null,ry=.0,vy=0,drag=null,idle=0,spinT=null,run=false,last=0,act=null,held=null,wait=null,vis=true,touched=false;
@@ -93,7 +112,8 @@ const ro=new ResizeObserver(size);
 function apply(st,now){let i=0;for(const k in sets){const s=sets[k],on=!!st[k];if(on&&!s.on){s.on=true;s.g.visible=true;s.t0=now?-1e9:performance.now()+(i++)*130}else if(!on&&s.on){s.on=false;s.g.visible=false}}
  HD.uH.value.set(+!!st.ODI,+!!st.CIZ,+!!st.gloves);if(calm.matches)once()}
 function set(st){if(act){wait=st;return}held=st;apply(st)}
-function step(now){G.uT.value=(now/1000)%2000;for(const k in sets){const s=sets[k];if(!s.on)continue;const a=Math.min(1,Math.max(0,(now-s.t0)/620)),e=a<=0?0:1-Math.pow(1-a,3);s.g.visible=a>0;s.m.forEach(u=>u.value=1-e)}
+let ps=0;
+function step(now){G.uF.value=(G.uF.value+Math.min(.05,Math.max(0,(now-ps)/1000))*(1.4+G.uK.value*5))%(2*Math.PI);ps=now;G.uT.value=(now/1000)%2000;for(const k in sets){const s=sets[k];if(!s.on)continue;const a=Math.min(1,Math.max(0,(now-s.t0)/620)),e=a<=0?0:1-Math.pow(1-a,3);s.g.visible=a>0;s.m.forEach(u=>u.value=1-e)}
  bb.forEach(b=>{const d=b.userData,q=(now/2600+d.o*.42)%1,a=q/.62;b.visible=sets.RE.on&&a<1&&sets.RE.g.visible;if(b.visible){b.position.set(d.x*(.03+.09*a),1.575+a*.62,.15+d.z*.04+a*.05);b.scale.setScalar((.004+.013*a)*(.6+.4*Math.abs(d.z))*Math.min(1,(1-a)*5))}})}
 function once(){step(performance.now()+5000);r.render(sc,cam)}
 function loop(now){if(!run)return;requestAnimationFrame(loop);if(document.hidden||(!vis&&!act)||now-last<15)return;const dt=Math.min(.05,(now-last)/1000);last=now;step(now);
@@ -112,25 +132,32 @@ function mount(el,tap){host=el;el.prepend(cv);ro.observe(el);size();new Intersec
    const o=ray.ray.origin,d=ray.ray.direction,t=-o.z/d.z,p=fig.worldToLocal(o.clone().addScaledVector(d,t));if(p.y<0&&Math.abs(p.x)<.42)tap("PER");else if(Math.abs(p.x)<.27&&p.y>.9&&p.y<1.5)tap("BCD")}};
  addEventListener("pointerup",up);addEventListener("pointercancel",up);go()}
 function spin(n=1){if(calm.matches||act)return;const b=Math.round(ry/(2*Math.PI))*2*Math.PI;spinT={a:ry,b:b+n*2*Math.PI,end:b,t:performance.now()+150,d:1700};vy=0}
-/* prizor: up=false naglavce u dubinu, up=true prema površini */
+/* prizor: up=false s površine (ispuše jacket i potone uspravno), up=true prema površini */
 function dive(el,st,up,dur){return new Promise(ok=>{
  const old=host;apply(st,true);el.prepend(cv);const w=el.clientWidth,h=el.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;const z=3.0/2/Math.tan(cam.fov*Math.PI/360)*Math.max(1,.62/cam.aspect);cam.position.set(0,0,z);cam.lookAt(0,0,0);cam.updateProjectionMatrix();
- const t0=performance.now(),E=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};let fin=false;
- act=now=>{const k=Math.min(1,(now-t0)/dur);G.uK.value=.30+.35*E(.25,.45,k);
-  if(up){root.rotation.set(-.55+.45*E(.55,1,k),-.9+.9*E(.2,.9,k),0,"YXZ");root.position.set(.25-.25*E(0,.7,k),-2.6+2.55*(1-Math.pow(1-Math.min(1,k/.8),2.2)),-3.2+3.2*E(0,.8,k))}
-  else{const p=E(.16,.52,k);root.rotation.set(2.25*p,-.75*E(.0,.4,k),.25*p,"YXZ");root.position.set(.12*p,2.6-2.65*E(0,.24,k)+.25*E(.24,.4,k)-.95*E(.45,1,k),-7.5*Math.pow(E(.42,1.08,k),1.4))}
+ const H3=2*z*Math.tan(cam.fov*Math.PI/360),tv=v(0,0,0),t0=performance.now(),E=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};let fin=false;
+ act=now=>{const k=Math.min(1,(now-t0)/dur);
+  if(up){G.uK.value=.34;root.rotation.set(-.55+.45*E(.55,1,k),-.9+.9*E(.2,.9,k),0,"YXZ");root.position.set(.25-.25*E(0,.7,k),-2.6+2.55*(1-Math.pow(1-Math.min(1,k/.8),2.2)),-3.2+3.2*E(0,.8,k))}
+  else{const u=Math.max(0,(k-.36)/.64),Z=6.2*Math.pow(u,1.9),S=.50+Z,mir=1-E(.32,.5,k),wt=(now-t0)/1000;
+   G.uK.value=.10;G.uN.value=1-E(.24,.46,k);digni(st.BCD?E(.05,.20,k)*(1-E(.62,.80,k)):0);
+   root.rotation.set(-.07*mir+.05*(1-mir)+Math.sin(now/900)*.02,.42-.75*E(.2,1,k),Math.sin(now/1100)*.03,"YXZ");
+   root.position.set(0,-.36+Math.sin(now/520)*.030*mir-.20*E(.36,.58,k)+.36*E(.6,1,k),-4.5*E(.62,1.12,k));
+   KAD.s=G.uS.value=S;KAD.t=G.uP.value=wt;KAD.H=H3;root.updateMatrixWorld(true);
+   bb.forEach(b=>{if(b.visible&&b.getWorldPosition(tv).y>S-.03)b.visible=false});
+   if(st.BCD){const t=now-t0;INF.localToWorld(tv.copy(IK).sub(IA));zr.forEach((b,i)=>{const a=(t-dur*(.23+.33*i/zr.length))/1000,L=.75+.5*((i*7)%5)/5;if(a<0){b.userData.p=null;b.visible=false;return}if(!b.userData.p){b.userData.p=tv.clone();b.userData.m=tv.y<S-.02}
+     const q=b.userData,w=q.m,y=q.p.y+(w?1.25*a:.42*a-.25*a*a),f=Math.sin(i*12.9+a*7);b.visible=a<(w?L*1.5:.45)&&!(w&&y>S-.02);b.position.set(q.p.x+f*.035*Math.min(1,a*3)+Math.sin(i*5.1)*(w?.05:.14)*a,y,q.p.z+Math.cos(i*3.7)*.05*a);b.scale.setScalar((w?.010+.012*((i*3)%7)/7:.0045)*Math.min(1,a*9+.3)*(w?1:1-a/.45))})}}
   if(k>=1&&!fin){fin=true;ok()}};
- end=()=>{act=null;root.position.set(0,0,0);root.rotation.order="XYZ";ry=0;vy=0;idle=performance.now();host=old;old.prepend(cv);size();G.uK.value=.16;const s=wait||held||{};wait=null;held=s;apply(s,true);if(!fin){fin=true;ok()}};go()})}
+ end=()=>{act=null;KAD.H=0;G.uS.value=99;G.uN.value=0;digni(0);zr.forEach(b=>{b.visible=false;b.userData.p=null});root.position.set(0,0,0);root.rotation.order="XYZ";ry=0;vy=0;idle=performance.now();host=old;old.prepend(cv);size();G.uK.value=.16;const s=wait||held||{};wait=null;held=s;apply(s,true);if(!fin){fin=true;ok()}};go()})}
 let end=()=>{};
 /* plivači za Povrat: cijeli zamah nogama u 40 sličica, izrađuje se malo po malo da ekran ne zastane */
 const cache={},FULL={ODI:1,CIZ:1,gloves:1,PER:1,BCD:1,RE:1,MAS:1,boca:1},SW={n:40,k:8,w:320,h:160};
 function strip(hue){return cache[hue]||(cache[hue]=(()=>{const c=document.createElement("canvas");c.width=SW.w*SW.k;c.height=SW.h*SW.n/SW.k;return {c,hue,done:0,x:c.getContext("2d")}})())}
 /* nacrtaj do m sličica; true dok još ima posla */
 function stripWork(m){const S=Object.values(cache).find(q=>q.done<SW.n);if(!S||act)return !!S;
- const was={k:G.uK.value,b:G.uB.value.clone(),t:G.uT.value},st={},u0={};for(const k in sets){const q=sets[k];st[k]=q.g.visible;u0[k]=q.m.map(u=>u.value);q.g.visible=!!FULL[k];q.m.forEach(u=>u.value=0)}
+ const was={k:G.uK.value,b:G.uB.value.clone(),t:G.uT.value,f:G.uF.value},st={},u0={};for(const k in sets){const q=sets[k];st[k]=q.g.visible;u0[k]=q.m.map(u=>u.value);q.g.visible=!!FULL[k];q.m.forEach(u=>u.value=0)}
  const hd=HD.uH.value.clone(),bv=bb.map(b=>b.visible);bb.forEach(b=>b.visible=false);const pr=r.getPixelRatio();r.setPixelRatio(1);r.setSize(SW.w,SW.h,false);const cc=cam.clone();cam.fov=20;cam.aspect=SW.w/SW.h;cam.position.set(0,.05,1.36/2/Math.tan(10*Math.PI/180));cam.lookAt(0,.05,0);cam.updateProjectionMatrix();
  const ps=root.position.clone(),q=root.rotation.clone();root.position.set(-.02,0,0);root.rotation.set(0,1.12,-1.45,"ZYX");HD.uH.value.set(1,1,1);G.uB.value.setHSL(S.hue/360,.85,.36);G.uK.value=.42;
- for(let e=Math.min(SW.n,S.done+m);S.done<e;S.done++){G.uT.value=S.done/SW.n*2*Math.PI/(1.4+G.uK.value*5);r.render(sc,cam);S.x.drawImage(cv,(S.done%SW.k)*SW.w,Math.floor(S.done/SW.k)*SW.h)}
- G.uB.value.copy(was.b);G.uK.value=was.k;G.uT.value=was.t;root.position.copy(ps);root.rotation.copy(q);for(const k in sets){sets[k].g.visible=st[k];sets[k].m.forEach((u,i)=>u.value=u0[k][i])}bb.forEach((b,i)=>b.visible=bv[i]);HD.uH.value.copy(hd);cam.copy(cc);r.setPixelRatio(pr);size();return true}
+ for(let e=Math.min(SW.n,S.done+m);S.done<e;S.done++){G.uT.value=0;G.uF.value=S.done/SW.n*2*Math.PI;r.render(sc,cam);S.x.drawImage(cv,(S.done%SW.k)*SW.w,Math.floor(S.done/SW.k)*SW.h)}
+ G.uB.value.copy(was.b);G.uK.value=was.k;G.uT.value=was.t;G.uF.value=was.f;root.position.copy(ps);root.rotation.copy(q);for(const k in sets){sets[k].g.visible=st[k];sets[k].m.forEach((u,i)=>u.value=u0[k][i])}bb.forEach((b,i)=>b.visible=bv[i]);HD.uH.value.copy(hd);cam.copy(cc);r.setPixelRatio(pr);size();return true}
 r.compile(sc,cam);
-export {mount,set,spin,dive,strip,stripWork,SW,FULL};export const stop=()=>end();
+export {mount,set,spin,dive,strip,stripWork,SW,FULL,KAD};export const stop=()=>end();

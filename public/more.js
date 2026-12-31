@@ -3,13 +3,14 @@
 (()=>{
 /* ---------- more (WebGL, uz obični prijelaz boja kao zamjenu) ---------- */
 const cv=document.createElement("canvas");cv.id="ocean";cv.setAttribute("aria-hidden","true");document.body.prepend(cv);
-let dep=0,want=0,forced=null,gl=null,U={},last=0;
-const FS=`precision mediump float;uniform vec2 r;uniform float t,d,l;
+let R3=null,dep=0,want=0,forced=null,gl=null,U={},last=0;
+const FS=`precision mediump float;uniform vec2 r;uniform float t,d,l;uniform vec3 w;
 float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float ca(vec2 p){vec2 i=p;float c=1.;for(int k=0;k<4;k++){float a=t*.5*(1.-3.2/float(k+1));i=p+vec2(cos(a-i.x)+sin(a+i.y),sin(a-i.y)+cos(a+i.x));c+=1./length(vec2(p.x/(sin(i.x+a)/.006),p.y/(cos(i.y+a)/.006)));}
 c/=4.;c=1.17-pow(c,1.4);return pow(abs(c),8.);}
-void main(){vec2 u=gl_FragCoord.xy/r;float y=1.-u.y,as=r.x/r.y;float z=clamp(d+y*.34,0.,1.3);
+void main(){vec2 u=gl_FragCoord.xy/r;float y=1.-u.y,as=r.x/r.y,X=(u.x-.5)*as*w.y,ab=-1.;
+if(w.y>0.){ab=(.5-y)*w.y-w.x-(.020*sin(X*4.2+w.z*2.1)+.011*sin(X*9.-w.z*3.1));y=max(0.,-ab/w.y);}float z=clamp(d+y*.34,0.,1.3);
 vec3 a=mix(vec3(.07,.60,.76),vec3(.13,.72,.84),l),b=mix(vec3(.015,.30,.52),vec3(.02,.40,.62),l),c=mix(vec3(.004,.045,.11),vec3(.01,.10,.22),l);
 vec3 q=z<.42?mix(a,b,z/.42):mix(b,c,min(1.,(z-.42)/.6));
 vec2 s=vec2((u.x-.62)*as,y+.28);float an=atan(s.x,s.y);
@@ -18,17 +19,20 @@ q+=vec3(.45,.85,.9)*ray*.62;
 float k=ca(mod(vec2(u.x*as,y/(.35+y*.9))*7.,6.2831)-250.);q+=vec3(.7,1.,1.)*min(k,1.)*.5*smoothstep(.5,0.,y+d*2.);
 for(int m=0;m<3;m++){float sc=9.+float(m)*7.;vec2 g=vec2(u.x*as,u.y+d*(.8+float(m)*.5))*sc+vec2(sin(t*.2+float(m))*.6,t*(.10+float(m)*.05));vec2 id=floor(g);float e=h(id+float(m)*17.);
 if(e>.86){vec2 o=fract(g)-vec2(.2+.6*h(id+3.),.2+.6*h(id+9.));q+=vec3(.6,.9,1.)*smoothstep(.075,.0,length(o))*(.16+.4*z);}}
+if(w.y>0.){float hz=.20;vec3 sk=mix(mix(vec3(.50,.74,.84),vec3(.80,.93,.97),l),mix(vec3(.05,.22,.40),vec3(.28,.62,.86),l),clamp((ab-hz)*1.1,0.,1.));
+float rp=n(vec2(X*5./(hz+.06-min(ab,hz)),ab*70.-t*1.3));vec3 se=mix(vec3(.02,.30,.46),vec3(.10,.50,.66),l)+vec3(.30,.38,.38)*pow(rp,3.)+vec3(.12,.16,.17)*ab/hz;
+vec3 up=mix(se,sk,smoothstep(hz-.006,hz+.006,ab));q=mix(q,up,smoothstep(-.004,.004,ab));q+=vec3(.55,.68,.70)*smoothstep(.016,.002,abs(ab));}
 q*=1.-.32*length(u-.5);gl_FragColor=vec4(q,1.);}`;
 try{gl=cv.getContext("webgl",{alpha:false,antialias:false,powerPreference:"low-power"});
   if(gl){const p=gl.createProgram();[[gl.VERTEX_SHADER,"attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"],[gl.FRAGMENT_SHADER,FS]].forEach(([k,s])=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)});
     gl.linkProgram(p);gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(p,0,"a");const loc=gl.getAttribLocation(p,"a");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-    ["r","t","d","l"].forEach(k=>U[k]=gl.getUniformLocation(p,k))}
+    ["r","t","d","l","w"].forEach(k=>U[k]=gl.getUniformLocation(p,k))}
 }catch(e){console.warn("more",e.message);gl=null}
 cv.addEventListener("webglcontextlost",()=>{gl=null;cv.style.opacity=0});
 const light=()=>{const v=document.documentElement.dataset.theme;return v?v==="light":!matchMedia("(prefers-color-scheme:dark)").matches};
 function size(){const k=Math.min(.5,600/Math.max(innerWidth,innerHeight));cv.width=Math.max(2,Math.round(innerWidth*k));cv.height=Math.max(2,Math.round(innerHeight*k));if(gl)gl.viewport(0,0,cv.width,cv.height)}
-function draw(now){if(!gl)return;gl.uniform2f(U.r,cv.width,cv.height);gl.uniform1f(U.t,(now/1000)%600+20);gl.uniform1f(U.d,dep);gl.uniform1f(U.l,light()?1:0);gl.drawArrays(gl.TRIANGLES,0,3)}
-function loop(now){requestAnimationFrame(loop);if(document.hidden||now-last<32||document.body.classList.contains("invmode"))return;last=now;dep=forced!=null?forced:dep+(want-dep)*.12;draw(now)}
+function draw(now){if(!gl)return;gl.uniform2f(U.r,cv.width,cv.height);gl.uniform1f(U.t,(now/1000)%600+20);gl.uniform1f(U.d,dep);gl.uniform1f(U.l,light()?1:0);{const K=R3&&R3.KAD;gl.uniform3f(U.w,K?K.s:0,K?K.H:0,K?K.t:0)}gl.drawArrays(gl.TRIANGLES,0,3)}
+function loop(now){requestAnimationFrame(loop);if(document.hidden||now-last<(forced!=null?15:32)||document.body.classList.contains("invmode"))return;last=now;dep=forced!=null?forced:dep+(want-dep)*.12;draw(now)}
 size();addEventListener("resize",()=>{size();draw(performance.now())});
 /* skrolanje je zaron: mjerač dubine */
 const mt=document.createElement("div");mt.id="metar";mt.setAttribute("aria-hidden","true");document.body.appendChild(mt);let mo=0;
@@ -78,7 +82,7 @@ function diver(){return '<svg class="dv" viewBox="0 0 366 580" role="img" aria-l
  '<g class="x" data-x2="vre"><path d="M306 330C296 380 298 412 326 414 354 412 354 380 346 330Z" fill="#0e7d62" stroke="#c8fff0" stroke-width="1.6"/><path d="M304 350 350 392M302 376 338 414M350 350 302 394M350 376 318 414M306 330Q326 306 346 330" stroke="#c8fff0" stroke-width="1.3" fill="none"/></g></svg>'}
 
 /* ---------- 3D ronilac (ronilac.js); ako ga uređaj ne može prikazati, ostaje crtež ---------- */
-let R3=null,cBroken=!gl;
+let cBroken=!gl;
 const fitState=()=>{const s={};TYPES.forEach(([t])=>{if(sel.some(c=>typ(c)===t))s[t]=1});["gloves","boca","lam","bova","kom","pad","vre"].forEach(k=>{if(lead[k])s[k]=1});if(lead.bova==="s")s.reel=1;if(ltot(lead)>0||lead.belt)s.olovo=1;return s};
 /* ---------- izdavanje: opremanje ronioca ---------- */
 const fit=document.createElement("div");fit.id="fit";
@@ -202,13 +206,13 @@ function scene(up,st,title,sub){
   end();shut();const o=document.createElement("div");o.id="scena";o.setAttribute("role","status");
   o.innerHTML='<div class="who"></div><div class="flash"></div><div class="dub"><span>0</span> <small>m</small></div><div class="kraj"><b>'+esc(title)+'</b>'+esc(sub)+'</div>';
   document.body.appendChild(o);document.body.classList.add("dive");o.onclick=end;
-  const T=prvi?2900:2100,t0=performance.now(),num=o.querySelector(".dub span");prvi=false; // prvi put cijeli prizor, dalje kraći
+  const T=up?(prvi?2900:2100):prvi?6000:4600,t0=performance.now(),num=o.querySelector(".dub span");prvi=false; // prvi put cijeli prizor, dalje kraći
   R3.dive(o.querySelector(".who"),st,up,T).then(()=>{if(o.isConnected)end()});
-  o.querySelector(".flash").animate(up?[{opacity:0},{opacity:0,offset:.62},{opacity:.6,offset:.74},{opacity:0}]:[{opacity:0},{opacity:0,offset:.10},{opacity:.6,offset:.15},{opacity:0,offset:.32},{opacity:0}],{duration:T});
-  o.querySelector(".kraj").animate([{opacity:0,transform:"translateY(26px)"},{opacity:1,transform:"none"}],{duration:420,delay:T*.22,fill:"both",easing:"cubic-bezier(.2,1,.3,1)"});
-  tmr=[setTimeout(()=>bubbles(34),up?T*.1:T*.13),setTimeout(()=>bubbles(16),T*.45),setTimeout(end,T+1500)];
+  if(up)o.querySelector(".flash").animate([{opacity:0},{opacity:0,offset:.62},{opacity:.6,offset:.74},{opacity:0}],{duration:T});
+  o.querySelector(".kraj").animate([{opacity:0,transform:"translateY(26px)"},{opacity:1,transform:"none"}],{duration:420,delay:up?T*.22:300,fill:"both",easing:"cubic-bezier(.2,1,.3,1)"});
+  tmr=[setTimeout(()=>bubbles(up?34:14),up?T*.1:T*.56),setTimeout(()=>bubbles(up?16:8),up?T*.45:T*.75),setTimeout(end,T+1500)];
   try{if(navigator.vibrate)navigator.vibrate(up?40:[30,60,60])}catch(e){}
-  const f=now=>{if(!o.isConnected)return;const k=Math.min(1,Math.max(0,(now-t0-(up?0:T*.13))/(T*.82))),e=1-Math.pow(1-k,1.8),m=up?1-e:e;forced=m*.92;num.textContent=(m*30>.5?"−":"")+Math.round(m*30);requestAnimationFrame(f)};requestAnimationFrame(f);
+  const f=now=>{if(!o.isConnected)return;const k=Math.min(1,Math.max(0,(now-t0-(up?0:T*.38))/(T*(up?.82:.62)))),e=up?1-Math.pow(1-k,1.8):Math.pow(k,1.25),m=up?1-e:e*.6;forced=m*.92;num.textContent=(m*30>.5?"−":"")+Math.round(m*30);requestAnimationFrame(f)};requestAnimationFrame(f);
 }
 function end(){const o=$("scena");tmr.forEach(clearTimeout);tmr=[];if(!o)return;if(R3)R3.stop();o.remove();dep=forced==null?dep:forced;forced=null;document.body.classList.remove("dive");window.scrollTo(0,0);want=0}
 const kom=n=>n+" "+(n%10===1&&n%100!==11?"komad":"komada");
