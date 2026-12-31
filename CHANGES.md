@@ -64,3 +64,5 @@ Nije riješeno (kasnije): nepotpuni višekoračni upisi pri prekidu veze (potreb
 - 31.12.2026. Povrat: ronioci plivaju glatko (40 sličica po zamahu umjesto 8, crtaju se samo oni na ekranu, sličice se pripremaju postupno), a pozadina mora crta se u manjoj razlučivosti.
 - 31.12.2026. 3D ronilac: regulator i oktopus idu preko desnog ramena, manometar i inflator su na lijevoj strani, ručica ventila na boci desno (prije zrcalno).
 - 31.12.2026. Prizor nakon "Spremi": ronilac pluta na površini, digne inflator, ispuše jacket i polako potone nogama prema dolje (prije je naglavce zaplivao). Ispravak: zamah nogama preskakao je pri promjeni brzine pa je izgledao kao naglo mlataranje.
+- 31.12.2026. Povrat: umjesto ronilaca pregledan popis (prvo tko kasni, zatim po izletu, jedna osoba jedan redak). Cijeli prizor zarona/izrona samo prvi put u danu na tom uređaju, poslije kratka potvrda od 1,5 s (ime, komadi, cijena). Maknuti ukrasni mjehurići i brojka dubine iz prizora.
+- 31.12.2026. 3D ronilac: prava stopala (peta, gležnjevi, prsti), čizme i peraje prate novi oblik.

@@ -66,29 +66,12 @@ body.fitmode #pick:not(.show),body.fitmode .inx{display:none}
 /* ljudi u moru */
 #rets.away{display:none}
 #sea2{position:relative;margin:0 -12px 14px;color:#fff;overflow:hidden}
-.zona{position:relative;display:flex;align-items:center;gap:10px;padding:10px 16px 0;font-size:.9rem;font-weight:650;text-shadow:0 1px 8px rgba(2,20,40,.7)}
-.zona:after{content:"";flex:1;border-top:2px dashed rgba(255,255,255,.38)}
-.zona.l{color:#ffd0c8}.zona.l:after{border-color:#ff8a78}
-.pl{position:relative;padding:4px 0 14px}.pl.l{background:linear-gradient(rgba(70,5,12,0),rgba(70,5,12,.5) 40%,rgba(30,2,8,.55))}
-.sw{position:relative;display:block;width:216px;border:0;background:none;color:#fff;font:inherit;text-align:center;padding:6px 0 4px;margin-top:4px}
-.sw .in2{display:block;animation:drift var(--t) ease-in-out var(--o) infinite alternate}
-@keyframes drift{from{transform:translate(-9px,3px) rotate(-2deg)}to{transform:translate(12px,-8px) rotate(2.5deg)}}
-.sw svg{width:172px;height:78px;overflow:visible;display:block;margin:0 auto}
-.sw.f svg{transform:scaleX(-1)}
-.sw .leg{animation:kick .9s ease-in-out infinite alternate;transform-origin:62px 40px}.sw .leg.b{animation-delay:-.9s;animation-direction:alternate-reverse}
-@keyframes kick{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
-.sw b{display:block;font-size:1.1rem;text-shadow:0 1px 8px #02203a}.sw small{display:block;font-size:.88rem;color:#e0f4ff;text-shadow:0 1px 8px #02203a}
-.sw small strong{color:#ffd27d}.sw.late small em{font-style:normal;font-weight:700;color:#ffb3a7}
-.sw .bm{opacity:.0}.sw.late .bm{opacity:1;animation:sos 1.1s steps(2,jump-none) infinite}
-@keyframes sos{from{opacity:.25}}
 .calm{padding:60px 20px 70px;text-align:center;font-size:1.3rem;font-weight:700}
 .calm small{display:block;font-size:1rem;font-weight:400;margin-top:4px}
 /* prizor zarona / izrona */
 body.dive main,body.dive nav{opacity:0;pointer-events:none}body.dive nav{transform:translateY(100%)}body.dive #metar{opacity:0}
 #scena{position:fixed;inset:0;z-index:240;overflow:hidden;color:#fff;text-align:center;cursor:pointer}
 #scena .who{position:absolute;left:50%;top:0;width:min(62vw,280px);margin-left:calc(min(62vw,280px)/-2)}
-#scena .dub{position:absolute;left:0;right:0;top:calc(24px + env(safe-area-inset-top,0px));font-size:4.4rem;font-weight:800;letter-spacing:-.04em;line-height:1;text-shadow:0 4px 30px rgba(0,20,40,.6)}
-#scena .dub small{font-size:1.5rem;font-weight:600;letter-spacing:0}
 #scena .kraj{position:absolute;left:20px;right:20px;bottom:calc(44px + env(safe-area-inset-bottom,0px));font-size:1.15rem;opacity:0;text-shadow:0 2px 14px rgba(0,20,40,.8)}
 #scena .kraj b{display:block;font-size:2rem;line-height:1.1;letter-spacing:-.02em;margin-bottom:6px}
 #scena .flash{position:absolute;inset:0;background:#e9fbff;opacity:0}
@@ -117,8 +100,6 @@ body[data-tab=out] .ov b{font-size:1.15rem}body[data-tab=out] .ov span{font-size
 #dock #save{width:auto!important;min-height:54px;padding:0 22px;border-radius:18px;font-size:1.05rem;box-shadow:none;flex:none}
 body[data-tab=out] main{padding-bottom:190px}
 #sheet .card{box-shadow:none}
-.spr{display:block;width:208px;height:104px;margin:0 auto -12px}.sw.f .spr{transform:scaleX(-1)}.sw{width:226px}.sw .in2{will-change:transform}
-.sw.late .in2:before{content:"";position:absolute;left:0;right:0;top:-6px;height:112px;background:radial-gradient(closest-side,rgba(255,80,60,.5),transparent);z-index:-1}
 #late .msg{cursor:pointer;background:#5a1512e6;color:#fff;border:1px solid #ff8a78}#late .msg .sv{color:#ffc0b5}#late .msg:after{content:"Pokaži ↓";float:right;font-weight:650}
 #scena .who{inset:0;width:auto;margin:0}#scena .who canvas{width:100%;height:100%}
 #sugg{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -12px;padding:0 12px;scrollbar-width:none}#sugg>*{flex:0 0 auto;width:min(80%,330px);margin:0 0 12px;scroll-snap-align:center;padding:12px 14px;border-radius:18px}#sugg>:only-child{width:100%}
@@ -126,3 +107,19 @@ body[data-tab=out] main{padding-bottom:190px}
 #sugg.ima .card{display:none}#dock #price{font-size:1.1rem!important}
 #fit{max-width:480px}
 #sugg .card{order:-1}
+
+/* povrat: popis po izletu, tko kasni je prvi */
+#sea2{margin:0 0 14px}
+.grp{background:var(--card);color:var(--tx);border-radius:20px;padding:14px 14px 4px;margin-bottom:12px}
+.grp h2{margin:0 0 6px;font-size:1.08rem;display:flex;justify-content:space-between;align-items:baseline;gap:12px}.grp h2 small{font-weight:500;font-size:.88rem;opacity:.72;white-space:nowrap}
+.grp.l{box-shadow:inset 0 0 0 2px #ff7a68}.grp.l h2{color:var(--er)}
+.os{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:7px 0;border:0;border-top:1px solid var(--bd);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.oi{flex:1;min-width:0}.oi b{display:block;font-size:1.02rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.oi small{display:block;font-size:.88rem;opacity:.72;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.od{flex:none;text-align:right;font-variant-numeric:tabular-nums;font-size:.92rem}.od em{display:block;font-style:normal;font-weight:700;color:var(--er)}.od strong{display:block;color:var(--wa)}
+/* kratka potvrda nakon spremanja */
+#scena.kratko{display:grid;place-items:center;padding:20px;background:rgba(1,18,36,.55);animation:kkf .16s ease-out}
+.kk{background:var(--card);color:var(--tx);border-radius:26px;padding:26px 30px 28px;min-width:min(78vw,300px);max-width:min(88vw,420px);animation:kki .28s cubic-bezier(.2,1,.3,1)}
+.kk svg{width:60px;height:60px;border-radius:50%;background:#12805c;fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;margin-bottom:10px}.kk path{stroke-dasharray:40;animation:kkc .34s .1s ease-out both}
+.kk b{display:block;font-size:1.6rem;line-height:1.15;margin:2px 0 6px}.kk span{font-size:1.08rem}
+@keyframes kkf{from{opacity:0}}@keyframes kki{from{opacity:0;transform:scale(.94)}}@keyframes kkc{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+body[data-tab=ret] #late{display:none}

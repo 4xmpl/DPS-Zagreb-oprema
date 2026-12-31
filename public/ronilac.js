@@ -29,7 +29,7 @@ const KROJ={odijelo:`float ax=abs(vP.x);float bk=step(vP.z,0.);
  diffuseColor.rgb=c;`,cizme:`diffuseColor.rgb=mix(vec3(.010,.013,.017),uB,smoothstep(.2045,.2060,vP.y));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.3,.35),smoothstep(.0032,.002,abs(abs(vP.x)-.128))*step(0.,vP.z)*step(vP.y,.2)*step(.05,vP.y));`,
  rukavice:`diffuseColor.rgb=mix(vec3(.010,.013,.017),uB,smoothstep(.9045,.906,vP.y));`,kapuljaca:`diffuseColor.rgb=mix(vec3(.010,.013,.017),uB,smoothstep(.0135,.0125,abs(vP.x))*step(vP.z,.03)*step(1.6,vP.y));`,
  prsluk:`float ax=abs(vP.x);float w=max(smoothstep(.1135,.1150,ax)*step(-.05,vP.z)*step(vP.y,1.30),step(0.,vP.z)*smoothstep(1.269,1.271,vP.y)*smoothstep(.1035,.105,ax));diffuseColor.rgb=mix(vec3(.013,.017,.022),uB*.9,w);diffuseColor.rgb*=.86+.14*step(.5,fract((vP.x+vP.y)*260.))*step(.5,fract((vP.x-vP.y)*260.));`,
- peraje:`vec3 q=vec3(abs(vP.x),vP.y,vP.z)-vec3(.150,-.075,.045);vec3 u=vec3(.0812,-.9685,.2343);vec3 v=normalize(cross(u,vec3(0.,0.,1.)));if(v.x<0.)v=-v;float a=dot(q,u),b=abs(dot(q,v));float W=.050+.058*pow(clamp((a+.02)/.40,0.,1.),.8);
+ peraje:`vec3 q=vec3(abs(vP.x),vP.y,vP.z)-vec3(0.1439,-0.0368,0.0344);vec3 u=vec3(.0812,-.9685,.2343);vec3 v=normalize(cross(u,vec3(0.,0.,1.)));if(v.x<0.)v=-v;float a=dot(q,u),b=abs(dot(q,v));float W=.050+.058*pow(clamp((a+.02)/.40,0.,1.),.8);
   float dk=max(smoothstep(.034,.032,a),smoothstep(W-.0085,W-.0070,b));vec3 y=mix(vec3(1.,.56,.012),vec3(1.,.30,.004),clamp((a-.1)/.4,0.,1.));diffuseColor.rgb=mix(y,vec3(.010,.013,.017),dk);`,
  tijelo:`if(uH.x>.5&&vP.y<1.505&&vP.y>.16&&!(abs(vP.x)>.30&&vP.y<.925))discard;if(uH.y>.5&&vP.y<.20)discard;if(uH.z>.5&&abs(vP.x)>.30&&vP.y<.93)discard;diffuseColor.rgb=vec3(.125,.20,.26);`};
 /* lijeva ruka se diže do inflatora: rame pa lakat, isti račun u sjenčalu i ovdje (za crijevo) */
@@ -41,6 +41,7 @@ void ruka(inout vec3 p,inout vec3 n){if(uA<=0.||p.x<.10||p.y>1.56)return;vec3 S=
  p=L+oky(okz(p-L,e*2.27),0.);n=okz(n,e*2.27);p=S+oky(okz(p-S,u*1.36),-u*.38);n=oky(okz(n,u*1.36),-u*.38);}
 `;
 const rukaJS=(p,A)=>{const S=v(.178,1.405,-.012),L=v(.285,1.135,-.03),Z=v(0,0,1);p=p.clone().sub(L).applyAxisAngle(Z,A*2.27).add(L);return p.sub(S).applyAxisAngle(Z,A*1.36).applyAxisAngle(v(0,1,0),-A*.38).add(S)};
+KROJ.stopala=KROJ.tijelo;
 const HD={uH:{value:new T.Vector3()}};
 function patch(m,own){m.onBeforeCompile=s=>{Object.assign(s.uniforms,HD);Object.assign(s.uniforms,G,own);
  s.vertexShader=RUKA+"uniform float uT,uF,uN,uK,uI;varying vec3 vW,vP;varying float vUp;\n"+s.vertexShader.replace("#include <beginnormal_vertex>","#include <beginnormal_vertex>\n"+(own.kroj&&/tijelo|odijelo|rukavice/.test(own.kroj)?"{vec3 rp=position;ruka(rp,objectNormal);}":"")).replace("#include <begin_vertex>",`#include <begin_vertex>
@@ -62,7 +63,7 @@ function part(n,o){const [p,nn,c,t,v,i]=dijelovi[n],g=new T.BufferGeometry(),pos
  g.setAttribute("position",new T.BufferAttribute(pos,3));const nb=new Int8Array(bin,nn,v*4),nf=new Float32Array(v*3);for(let k=0;k<v;k++)for(let j=0;j<3;j++)nf[k*3+j]=nb[k*4+j]/127;g.setAttribute("normal",new T.BufferAttribute(nf,3));
  const cb=new Uint8Array(bin,c,v*4),cf=new Float32Array(v*4),K=new T.Color();for(let k=0;k<v;k++){K.setRGB(cb[k*4]/255,cb[k*4+1]/255,cb[k*4+2]/255,T.SRGBColorSpace);cf.set([K.r,K.g,K.b,cb[k*4+3]/255],k*4)}g.setAttribute("color",new T.BufferAttribute(cf,4));
  g.setIndex(new T.BufferAttribute(new Uint16Array(bin,t,i),1));return new T.Mesh(g,M(Object.assign({vertexColors:true,roughness:1},o),0,n))}
-const body=part("tijelo",{roughness:1.0});fig.add(body);
+const body=part("tijelo",{roughness:1.0});fig.add(body);const stopala=part("stopala",{roughness:1.0});fig.add(stopala);
 add("ODI",part("odijelo",{sheen:.22,sheenRoughness:.45,sheenColor:"#5b86a5"}),part("kapuljaca",{sheen:.22,sheenRoughness:.45,sheenColor:"#5b86a5"}));add("CIZ",part("cizme",{}));add("gloves",part("rukavice",{}));
 add("PER",part("peraje",{clearcoat:.35,clearcoatRoughness:.3}));add("BCD",part("prsluk",{sheen:.2,sheenColor:"#5b86a5"}),part("dzepovi",{}),part("trake",{}),part("kopce",{clearcoat:.6}),part("ploca",{}));
 add("MAS",part("maska",{clearcoat:.5}),part("remen",{}));{const g=part("staklo",{});g.material.dispose();g.geometry.deleteAttribute("color");g.material=M({color:"#6fd0ee",roughness:.03,metalness:.75,transparent:true,opacity:.62,envMapIntensity:1.7});g.renderOrder=3;add("MAS",g)}
@@ -128,7 +129,7 @@ function mount(el,tap){host=el;el.prepend(cv);ro.observe(el);size();new Intersec
  let sx=0,sy=0,mv=0,lt=0;cv.addEventListener("pointerdown",e=>{if(act)return;drag=e.pointerId;sx=e.clientX;sy=e.clientY;mv=0;vy=0;spinT=null;lt=performance.now()});
  addEventListener("pointermove",e=>{if(drag!==e.pointerId)return;const d=e.clientX-sx;if(!mv&&Math.abs(d)<6)return;if(!mv){try{cv.setPointerCapture(e.pointerId)}catch(x){}}mv+=Math.abs(d);sx=e.clientX;const n=performance.now();ry+=d*.0105;vy=vy*.6+.4*d*.0105/Math.max(.008,(n-lt)/1000);lt=n;idle=n;if(calm.matches){root.rotation.y=ry;once()}});
  const up=e=>{if(drag!==e.pointerId)return;drag=null;idle=performance.now();vy=Math.max(-9,Math.min(9,vy));if(mv<6&&e.type==="pointerup"&&Math.abs(e.clientY-sy)<8){const q=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-q.left)/q.width*2-1,y:1-(e.clientY-q.top)/q.height*2},cam);fig.updateWorldMatrix(true,true);
-   let h=ray.intersectObject(body)[0];if(h){const p=fig.worldToLocal(h.point.clone());tap(zona(p.x,p.y));return}
+   let h=ray.intersectObjects([body,stopala])[0];if(h){const p=fig.worldToLocal(h.point.clone());tap(zona(p.x,p.y));return}
    const o=ray.ray.origin,d=ray.ray.direction,t=-o.z/d.z,p=fig.worldToLocal(o.clone().addScaledVector(d,t));if(p.y<0&&Math.abs(p.x)<.42)tap("PER");else if(Math.abs(p.x)<.27&&p.y>.9&&p.y<1.5)tap("BCD")}};
  addEventListener("pointerup",up);addEventListener("pointercancel",up);go()}
 function spin(n=1){if(calm.matches||act)return;const b=Math.round(ry/(2*Math.PI))*2*Math.PI;spinT={a:ry,b:b+n*2*Math.PI,end:b,t:performance.now()+150,d:1700};vy=0}
@@ -149,15 +150,6 @@ function dive(el,st,up,dur){return new Promise(ok=>{
   if(k>=1&&!fin){fin=true;ok()}};
  end=()=>{act=null;KAD.H=0;G.uS.value=99;G.uN.value=0;digni(0);zr.forEach(b=>{b.visible=false;b.userData.p=null});root.position.set(0,0,0);root.rotation.order="XYZ";ry=0;vy=0;idle=performance.now();host=old;old.prepend(cv);size();G.uK.value=.16;const s=wait||held||{};wait=null;held=s;apply(s,true);if(!fin){fin=true;ok()}};go()})}
 let end=()=>{};
-/* plivači za Povrat: cijeli zamah nogama u 40 sličica, izrađuje se malo po malo da ekran ne zastane */
-const cache={},FULL={ODI:1,CIZ:1,gloves:1,PER:1,BCD:1,RE:1,MAS:1,boca:1},SW={n:40,k:8,w:320,h:160};
-function strip(hue){return cache[hue]||(cache[hue]=(()=>{const c=document.createElement("canvas");c.width=SW.w*SW.k;c.height=SW.h*SW.n/SW.k;return {c,hue,done:0,x:c.getContext("2d")}})())}
-/* nacrtaj do m sličica; true dok još ima posla */
-function stripWork(m){const S=Object.values(cache).find(q=>q.done<SW.n);if(!S||act)return !!S;
- const was={k:G.uK.value,b:G.uB.value.clone(),t:G.uT.value,f:G.uF.value},st={},u0={};for(const k in sets){const q=sets[k];st[k]=q.g.visible;u0[k]=q.m.map(u=>u.value);q.g.visible=!!FULL[k];q.m.forEach(u=>u.value=0)}
- const hd=HD.uH.value.clone(),bv=bb.map(b=>b.visible);bb.forEach(b=>b.visible=false);const pr=r.getPixelRatio();r.setPixelRatio(1);r.setSize(SW.w,SW.h,false);const cc=cam.clone();cam.fov=20;cam.aspect=SW.w/SW.h;cam.position.set(0,.05,1.36/2/Math.tan(10*Math.PI/180));cam.lookAt(0,.05,0);cam.updateProjectionMatrix();
- const ps=root.position.clone(),q=root.rotation.clone();root.position.set(-.02,0,0);root.rotation.set(0,1.12,-1.45,"ZYX");HD.uH.value.set(1,1,1);G.uB.value.setHSL(S.hue/360,.85,.36);G.uK.value=.42;
- for(let e=Math.min(SW.n,S.done+m);S.done<e;S.done++){G.uT.value=0;G.uF.value=S.done/SW.n*2*Math.PI;r.render(sc,cam);S.x.drawImage(cv,(S.done%SW.k)*SW.w,Math.floor(S.done/SW.k)*SW.h)}
- G.uB.value.copy(was.b);G.uK.value=was.k;G.uT.value=was.t;G.uF.value=was.f;root.position.copy(ps);root.rotation.copy(q);for(const k in sets){sets[k].g.visible=st[k];sets[k].m.forEach((u,i)=>u.value=u0[k][i])}bb.forEach((b,i)=>b.visible=bv[i]);HD.uH.value.copy(hd);cam.copy(cc);r.setPixelRatio(pr);size();return true}
+const FULL={ODI:1,CIZ:1,gloves:1,PER:1,BCD:1,RE:1,MAS:1,boca:1};
 r.compile(sc,cam);
-export {mount,set,spin,dive,strip,stripWork,SW,FULL,KAD};export const stop=()=>end();
+export {mount,set,spin,dive,FULL,KAD};export const stop=()=>end();
