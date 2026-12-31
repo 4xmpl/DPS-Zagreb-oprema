@@ -62,3 +62,4 @@ Nije riješeno (kasnije): nepotpuni višekoračni upisi pri prekidu veze (potreb
 - Ispravak: prazna narančasta traka inventure više nije vidljiva izvan inventure.
 - Povrat: kvačica "Primjedba pri povratu" otvara panel razloga (nije isprano, mokro, nije složeno, prljavo, fali dio, drugo) + napomena; oznaka "primjedba" u Povijesti (samo vlasnik), brojač uz osobu, podsjetnik pri sljedećem izdavanju; oznake starije od 12 mjeseci se ne prikazuju.
 - 31.12.2026. Povrat: ronioci plivaju glatko (40 sličica po zamahu umjesto 8, crtaju se samo oni na ekranu, sličice se pripremaju postupno), a pozadina mora crta se u manjoj razlučivosti.
+- 31.12.2026. 3D ronilac: regulator i oktopus idu preko desnog ramena, manometar i inflator su na lijevoj strani, ručica ventila na boci desno (prije zrcalno).
