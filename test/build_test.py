@@ -23,7 +23,7 @@ meta = '<meta name="claude:search" content="Testna verzija aplikacije za evidenc
 head = head.replace("</title>", "</title>\n" + meta, 1)
 page = '<!DOCTYPE html>\n<html lang="hr"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' + head + '</head>\n<body class="' + cls + '">\n' + body + '\n</body></html>\n'
 open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page)
-for f in ["logo.png", "favicon.png", "more.css", "more.js"]: shutil.copy(os.path.join(root, "public", f), out)
+for f in ["logo.png", "favicon.png", "more.css", "more.js", "ronilac.js", "ronilac-model.js", "three.module.min.js"]: shutil.copy(os.path.join(root, "public", f), out)
 shutil.copy(os.path.join(root, "test/shim-test.js"), out)
 if seed:
     import json

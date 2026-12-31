@@ -28,6 +28,8 @@ sa `test/shim-test.js` umjesto `public/shim.js`, pa se objavi kao privatni Artif
 
 - 31.12.2026. **Novi izgled** (`public/index.html`, čeka dogovor nakon testne verzije): more u zaglavlju, naslov kartice, brojke koje dotječu, klizač u donjoj traci, inicijali osoba, sličice vrsta opreme, mjehurići nakon spremanja, povrata i naplate. Animacije se gase uz "smanji kretanje" na uređaju.
 - 31.12.2026. **Zaron** (`public/more.js`, `public/more.css`, zamjenjuje prvi pokušaj novog izgleda): živo more preko cijelog ekrana (WebGL), skrolanje je zaron, izdavanje dodirom na ronioca, povrat kao ljudi u moru (tko kasni, dublje je), prizor zarona/izrona nakon spremanja. Običan popis ostaje na jedan dodir.
+- 31.12.2026. **3D ronilac** (`public/ronilac.js`, model `public/ronilac-model.js` izrađuje `test/model/ronilac.py`, prikaz three.js 0.170 lokalno u `public/`): okreće se prstom, oprema se vidi na njemu, isti ronilac zaranja nakon spremanja i pliva u Povratu. Bez WebGL-a ostaje crtež. Izlet je jedna traka koja ostaje za sljedeću osobu, cijena i Spremi su uvijek na dnu, „Pokaži" vodi do osobe koja kasni.
+- 31.12.2026. Ispravak: prvi dodir na „Dodaj iste veličine" / „Dodaj iz plana" odmah nakon upisa imena znao je propasti.
 - 31.12.2026. Ispravak: pri povratu se nikad nije ispisalo "Naplatiti … €" (krivo uspoređivanje komada); sada se ispisuje samo ako posudba nije plaćena.
 - 31.12.2026. Potvrde (poništi izdavanje, obriši komad ili rezervni dio) su prozorčić u aplikaciji umjesto sustavskog. Ispravak: na mobitelu je unos u Prometu s prilogom bio stisnut.
 - 31.12.2026. Testna verzija: izmišljene posudbe, povrati, blagajna i primjer priloga; "vrati na početak" briše i testne priloge.

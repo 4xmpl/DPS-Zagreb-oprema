@@ -1402,7 +1402,7 @@ function applyLead(lo){
 }
 function renderSugg(){
   const name=$("who").value.trim();
-  if(name.length<2){$("sugg").innerHTML="";return}
+  if(name.length<2){$("sugg")._h="";$("sugg").innerHTML="";return}
   const l=lastIssue(name),pl=planPerson(name);let h="";
   const dh=logs.filter(x=>x.action==="vraćeno"&&(x.dmg||[]).length&&personKey(x.name)===personKey(name));
   if(dh.length)h+='<div class="msg" style="background:color-mix(in srgb,var(--wa) 18%,var(--bg))"><b class="out">⚠ Već je vraćao oštećenu opremu ('+dh.length+'×)</b>'+dh.slice(0,3).map(x=>'<div class="mu">'+new Date(x.ts).toLocaleDateString("hr")+' · '+esc((x.dmg||[]).join(", "))+(x.dmgCharged?' · naplaćeno '+fm(x.dmgFee||0):' · nije naplaćeno')+'</div>').join("")+'</div>';
@@ -1410,7 +1410,7 @@ function renderSugg(){
   if(mh.length)h+='<div class="msg" style="background:color-mix(in srgb,var(--wa) 18%,var(--bg))"><b class="out">📝 Zadnji put: primjedba pri povratu'+(mh.length>1?' ('+mh.length+'×)':"")+'</b><div class="mu">'+new Date(mh[0].ts).toLocaleDateString("hr")+' · '+esc(mh[0].mess.join(", "))+(mh[0].messNote?' · '+esc(mh[0].messNote):"")+'</div></div>';
   if(pl){const ns=needsFromPlan(pl.pp);h+='<div class="card"><b>Iz plana „'+esc(pl.plan.trip)+'“</b><div class="mu">'+esc(descNeeds(ns)||"bez opreme")+'</div><button class="b" data-sg="plan" style="margin-top:6px">Dodaj iz plana</button></div>'}
   if(l){const ns=needsFromLog(l);h+='<div class="card"><b>Zadnji put</b> <span class="mu">('+esc(l.trip||"")+', '+new Date(l.ts).toLocaleDateString("hr")+')</span><div class="mu">'+esc([descNeeds(ns),l.lead||""].filter(Boolean).join(" · "))+'</div><button class="b" data-sg="hist" style="margin-top:6px">Dodaj iste veličine</button></div>'}
-  $("sugg").innerHTML=h;
+  if($("sugg")._h!==h){$("sugg")._h=h;$("sugg").innerHTML=h} // bez ponovnog crtanja: inače prvi dodir na gumb propadne kad polje izgubi fokus
 }
 $("who").oninput=renderSugg;$("who").onchange=renderSugg;$("trip").addEventListener("input",renderSugg);
 $("sugg").onclick=e=>{

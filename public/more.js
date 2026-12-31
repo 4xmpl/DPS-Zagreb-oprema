@@ -77,18 +77,34 @@ function diver(){return '<svg class="dv" viewBox="0 0 366 580" role="img" aria-l
  '<g class="x" data-x2="bova"><rect x="318" y="118" width="22" height="66" rx="10" fill="#ff6b1a" stroke="#8c2e00"/><path d="M322 136H336" stroke="#fff" stroke-width="5"/></g>'+
  '<g class="x" data-x2="vre"><path d="M306 330C296 380 298 412 326 414 354 412 354 380 346 330Z" fill="#0e7d62" stroke="#c8fff0" stroke-width="1.6"/><path d="M304 350 350 392M302 376 338 414M350 350 302 394M350 376 318 414M306 330Q326 306 346 330" stroke="#c8fff0" stroke-width="1.3" fill="none"/></g></svg>'}
 
+/* ---------- 3D ronilac (ronilac.js); ako ga uređaj ne može prikazati, ostaje crtež ---------- */
+let R3=null,cBroken=!gl;
+const fitState=()=>{const s={};TYPES.forEach(([t])=>{if(sel.some(c=>typ(c)===t))s[t]=1});["gloves","boca","lam","bova","kom","pad","vre"].forEach(k=>{if(lead[k])s[k]=1});if(lead.bova==="s")s.reel=1;if(ltot(lead)>0||lead.belt)s.olovo=1;return s};
 /* ---------- izdavanje: opremanje ronioca ---------- */
 const fit=document.createElement("div");fit.id="fit";
-const POS={MAS:"left:0;top:4%",BCD:"left:0;top:24.5%",CIZ:"left:0;top:69%",RE:"right:0;top:11%",ODI:"right:0;top:32.5%",PER:"right:0;top:82.5%"},SHORT={RE:"Regulator",BCD:"KPZ",ODI:"Odijelo",CIZ:"Čizme",MAS:"Maska",PER:"Peraje"};
+const POS={MAS:"left:0;top:1%",BCD:"left:0;top:33%",CIZ:"left:0;top:73%",RE:"right:0;top:1%",ODI:"right:0;top:35%",PER:"right:0;top:80%"},SHORT={RE:"Regulator",BCD:"KPZ",ODI:"Odijelo",CIZ:"Čizme",MAS:"Maska",PER:"Peraje"};
 SHORT.BCD="Kompenz.";
 const EXT=[["olovo","Olovo"],["gloves","Rukavice"],["boca","Boca"],["lam","Lampa"],["bova","Deco bova"],["kom","Kompas"],["pad","Padobran"],["vre","Vreća"]];
-fit.innerHTML='<div style="position:relative">'+(diver())+TYPES.map(([t,n])=>'<button type="button" class="co" data-z="'+t+'" aria-label="'+esc(n)+'" style="'+(POS[t])+'"></button>').join("")+'</div><div id="fst" role="status"></div><div id="fx">'+EXT.map(e=>'<button type="button" data-e="'+e[0]+'"></button>').join("")+'</div><button type="button" id="fcl">Prikaži kao običan popis</button>';
+fit.innerHTML='<div class="poz"><div id="r3"></div>'+(diver())+TYPES.map(([t,n])=>'<button type="button" class="co" data-z="'+t+'" aria-label="'+esc(n)+'" style="'+(POS[t])+'"></button>').join("")+'</div><div id="fst" role="status"></div><div id="fx">'+EXT.map(e=>'<button type="button" data-e="'+e[0]+'"></button>').join("")+'</div><button type="button" id="fcl">Prikaži kao običan popis</button>';
 $("sugg").after(fit,$("pick"));document.body.classList.add("fitmode");
 const xCard=document.querySelector('[data-x="gloves"]').closest(".card"),bCard=$("bova").closest(".card"),lCard=$("lead").closest(".card");
 [xCard,bCard,lCard].forEach(c=>c.classList.add("inx"));
 $("fcl").onclick=()=>{const o=$("pick").classList.toggle("show");$("fcl").textContent=o?"Sakrij popis":"Prikaži kao običan popis"};
 const typ=c=>{const i=items.find(x=>x.id===c);return i&&i.type},mineOf=t=>sel.filter(c=>typ(c)===t);
-let worn=new Set();
+let worn=new Set(),wasFull=false,wasB=false;
+/* izlet kao jedna traka: ostaje isti za sljedeću osobu, dodirom se otvara */
+const trCard=$("trip").closest(".card"),skl=document.createElement("div");skl.className="hide";
+const trBtn=document.createElement("button");trBtn.type="button";trBtn.id="trb";$("sugg").before(trBtn);trBtn.after(skl);skl.appendChild(trCard);
+const whoC=$("who").closest(".card");whoC.id="whoc";$("who").placeholder="Tko ide roniti?";$("who").setAttribute("aria-label","Ime i prezime osobe");
+const trTxt=()=>{const d=$("due").value,k=$("kind").value;trBtn.innerHTML=$("trip").value.trim()?'<b>'+esc($("trip").value.trim())+'</b><span>'+(k==="izlet"?"plaća se":k==="eko"?"eko akcija":"tečaj")+' · '+dayTxt(getDays())+(d?" · vraća do "+new Date(d+"T00:00:00").toLocaleDateString("hr",{day:"numeric",month:"numeric"}):' · <em>upiši povratak</em>')+'</span>':'<b>Koji izlet?</b><span>dodirni i odaberi</span>';trBtn.classList.toggle("fali",!$("trip").value.trim()||!d)};
+trBtn.onclick=()=>{const g=document.createElement("div"),ok=document.createElement("button");ok.type="button";ok.className="b";ok.style.width="100%";ok.textContent="Gotovo";ok.onclick=()=>shut();g.append(trCard,ok);sheet("Izlet",g,()=>{skl.appendChild(trCard);trTxt()})};
+["input","change","click"].forEach(e=>trCard.addEventListener(e,()=>setTimeout(trTxt,0)));
+const _sb=sayB;sayB=function(t,f){if(t&&(f==="trip"||f==="due")){toast(t,"",true);trBtn.click();setTimeout(()=>{const e=$(f);if(e)e.focus({preventScroll:true})},350);return}if(f==="pick")f="fit";_sb(t,f)};
+/* cijena i spremanje uvijek pri ruci */
+const dock=document.createElement("div");dock.id="dock";dock.innerHTML='<div id="dkt"><small></small></div>';$("price").closest(".card").classList.add("hide");dock.firstChild.prepend($("price"));dock.appendChild($("save"));$("p-out").appendChild(dock);$("save").textContent="Spremi";
+function bar(){const n=sel.length;{const k=n>0||!!lon(lead);dock.classList.toggle("on",k);$("sugg").classList.toggle("ima",k)}dock.querySelector("small").textContent=n?kom(n)+(lon(lead)?" + ostalo":""):"ostala oprema";trTxt()}
+$("who").addEventListener("input",()=>bar());
+$("sugg").addEventListener("click",e=>{if(e.target.closest("[data-sg]"))setTimeout(()=>slowScroll(Math.max(0,scrollY+fit.getBoundingClientRect().top-14),600),60)});
 function drawFit(){
   const now=new Set();let n=0;
   TYPES.forEach(([t])=>{const m=mineOf(t),on=m.length>0,g=fit.querySelector('g.z[data-z="'+t+'"]'),b=fit.querySelector('.co[data-z="'+t+'"]');
@@ -99,7 +115,8 @@ function drawFit(){
   EXT.forEach(([k,l])=>{const on=k==="olovo"?(ltot(lead)>0||!!lead.belt):!!lead[k];fit.querySelectorAll('[data-x2="'+k+'"]').forEach(g=>g.classList.toggle("on",on));
     const b=fit.querySelector('[data-e="'+k+'"]');b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.innerHTML=l+"<b>"+(on?(k==="olovo"?(ltot(lead)>0?kg(ltot(lead))+" kg":"pojas"):k==="bova"?(lead.bova==="s"?"s reelom":"bez reela"):"uzima"):"–")+"</b>"});
   fit.classList.toggle("full",n===TYPES.length);fit.classList.toggle("hasRE",now.has("RE"));
-  $("fst").textContent=n===TYPES.length?"Komplet! Spreman za zaron.":n?n+" od "+TYPES.length+" dijelova":"Dodirni ronioca i odjeni ga";
+  $("fst").textContent=n===TYPES.length?"Komplet! Spreman za zaron.":n?n+" od "+TYPES.length+" dijelova":R3?"Dodirni ga i obuci, povuci i okreni":"Dodirni ronioca i odjeni ga";
+  if(R3){R3.set(fitState());if(n===TYPES.length&&!wasFull)R3.spin();if(lead.boca&&!wasB)R3.spin()}wasFull=n===TYPES.length;wasB=!!lead.boca;bar()
 }
 const _pr=renderPrice;renderPrice=function(){_pr();drawFit()};
 fit.addEventListener("click",e=>{
@@ -118,7 +135,7 @@ function pickSheet(t){pt=t;ps="";const w=document.createElement("div");w.id="pcs
     if(!c)return;const id=c.dataset.c;
     if(sel.includes(id)){sel=sel.filter(v=>v!==id);renderPick();pcs();return}
     sel=sel.filter(v=>typ(v)!==pt||e.shiftKey);sel.push(id);shut();worn.delete(typ(id));renderPick();
-    const g=fit.querySelector('g.z[data-z="'+typ(id)+'"]').getBoundingClientRect();bubbles(9,g.left+g.width/2,g.top+g.height/2)}}
+    if(!R3){const g=fit.querySelector('g.z[data-z="'+typ(id)+'"]').getBoundingClientRect();bubbles(9,g.left+g.width/2,g.top+g.height/2)}}}
 function pcs(){const w=$("pcs");if(!w)return;
   const a=items.filter(i=>i.type===pt&&(i.status==="in"||sel.includes(i.id))).sort(byCode),sz=[...new Set(a.map(i=>i.size).filter(Boolean))];
   const ORD=["XXS","XS","S","S/M","M","M/L","L","L/XL","XL","XXL"],o=v=>{const i=ORD.indexOf(v);return i<0?99:i};sz.sort((x,y)=>o(x)-o(y)||x.localeCompare(y,"hr",{numeric:true}));
@@ -149,6 +166,8 @@ const swim=n=>{const h=hue(n);return '<svg viewBox="0 0 172 78" aria-hidden="tru
  '<path d="M110 46C120 58 134 58 146 54" fill="none" stroke="#0c1a26" stroke-width="8" stroke-linecap="round"/><circle cx="147" cy="54" r="5" fill="#e9b892"/>'+
  '<circle cx="136" cy="32" r="14" fill="#0c1a26"/><path d="M137 23H150Q153 31 149 38H138Z" fill="#7fe4fb" stroke="#fff" stroke-width="1.5"/><path d="M121 26C126 46 134 46 142 42" stroke="#05090d" stroke-width="3" fill="none"/>'+
  '<g fill="none" stroke="#e4fbff" stroke-width="1.5"><circle cx="150" cy="8" r="4"/><circle cx="143" cy="-4" r="3"/><circle cx="155" cy="-10" r="2.2"/></g></svg>'};
+const HUES=[205,168,268,338,14,42],hu=n=>HUES[hue(n)%HUES.length];
+const plivac=n=>R3&&curTab==="ret"?'<i class="spr" aria-hidden="true" style="background-image:url('+R3.strip(hu(n))+')"></i>':swim(n);
 function drawSea(){
   const g={};entries().forEach(x=>(g[x.holder]=g[x.holder]||[]).push(x));const all=Object.keys(g);
   const L=all.filter(n=>!retQ||ns(n).includes(ns(retQ))).map(n=>({n,i:retInfo(g[n]),c:g[n].length}));
@@ -156,34 +175,37 @@ function drawSea(){
   L.sort((a,b)=>z(a)-z(b)||a.i.late-b.i.late||(b.i.due?b.i.due.getTime():9e15)-(a.i.due?a.i.due.getTime():9e15)||a.n.localeCompare(b.n,"hr"));
   if(!L.length){sea.innerHTML='<div class="calm">'+(all.length?"Nema te osobe u moru.":"Svi su izronili.<small>Trenutno ništa nije posuđeno.</small>")+'</div>';return}
   let k=0;sea.innerHTML=[["Na vrijeme",""],["Rok je danas",""],["Kasne, tonu sve dublje","l"]].map(([t,c],zi)=>{const q=L.filter(x=>z(x)===zi);if(!q.length)return "";
-    return '<div class="pl '+c+'"><div class="zona '+c+'">'+t+'</div>'+q.map(x=>{const f=k++%2;return '<button type="button" class="sw'+(f?" f":"")+(x.i.late?" late":"")+'" data-w="'+esc(x.n)+'" style="margin-left:'+(f?"calc(100% - 226px)":"10px")+';'+(q.length>1&&k>1&&!(q[0]===x)?"margin-top:-34px;":"")+'"><span class="in2" style="--t:'+(4+k%3)+'s;--o:-'+(k*1.7).toFixed(1)+'s">'+(swim(x.n))+'<b>'+esc(x.n)+'</b><small>'+x.c+' '+(x.c===1?"komad":"komada")+(x.i.late?' · <em>kasni '+x.i.late+' d</em>':x.i.due?' · do '+x.i.due.toLocaleDateString("hr",{day:"numeric",month:"numeric"}):"")+(x.i.unpaid?'<br><strong>neplaćeno '+fm(x.i.unpaid)+'</strong>':"")+'</small></span></button>'}).join("")+'</div>'}).join("");
+    return '<div class="pl '+c+'"><div class="zona '+c+'">'+t+'</div>'+q.map(x=>{const f=k++%2;return '<button type="button" class="sw'+(f?" f":"")+(x.i.late?" late":"")+'" data-w="'+esc(x.n)+'" style="margin-left:'+(f?"calc(100% - 226px)":"10px")+';'+(q.length>1&&k>1&&!(q[0]===x)?"margin-top:-34px;":"")+'"><span class="in2" style="--t:'+(4+k%3)+'s;--o:-'+(k*1.7).toFixed(1)+'s">'+plivac(x.n)+'<b>'+esc(x.n)+'</b><small>'+x.c+' '+(x.c===1?"komad":"komada")+(x.i.late?' · <em>kasni '+x.i.late+' d</em>':x.i.due?' · do '+x.i.due.toLocaleDateString("hr",{day:"numeric",month:"numeric"}):"")+(x.i.unpaid?'<br><strong>neplaćeno '+fm(x.i.unpaid)+'</strong>':"")+'</small></span></button>'}).join("")+'</div>'}).join("");
 }
 const only=()=>{if(who)$("rets").querySelectorAll(".card").forEach(c=>{const h=c.querySelector("[data-rtg]");if(h)c.style.display=h.dataset.rtg===who?"":"none"})};
 const _rr=renderRets;renderRets=function(){_rr();drawSea();if(who&&!busy&&!entries().some(x=>x.holder===who))shut();only()};
 sea.onclick=e=>{const b=e.target.closest("[data-w]");if(!b)return;who=b.dataset.w;const n=who,r=$("rets"),back=document.createComment("");retOpen[n]=true;r.replaceWith(back);r.classList.remove("away");
   sheet(n,r,()=>{who="";delete retOpen[n];r.classList.add("away");back.replaceWith(r);_rr()});_rr();only()};
 $("retq").addEventListener("input",drawSea);
+$("late").onclick=()=>{const l=sea.querySelector(".late");if(l)slowScroll(Math.max(0,scrollY+l.getBoundingClientRect().top-innerHeight*.35),700)};
+const _ov=renderOv;let tab="";renderOv=function(){_ov();if(tab!==curTab){tab=curTab;document.body.dataset.tab=tab;if(tab==="ret")drawSea()}};
 
 /* ---------- prizori: zaron nakon izdavanja, izron nakon povrata ---------- */
-let kit="",tmr=[];
-$("save").addEventListener("click",()=>{const s=fit.querySelector("svg.dv").cloneNode(true);s.querySelectorAll(".z:not(.on),.x:not(.on),.ln").forEach(x=>x.remove());s.querySelectorAll(".new").forEach(x=>x.classList.remove("new"));kit=s.outerHTML},true);
-function scene(up,pic,title,sub){
-  if(calm()||!document.body.animate){toast(title,sub);return}
+let kit=null,tmr=[],prvi=true;
+$("save").addEventListener("click",()=>{kit=fitState()},true);
+function scene(up,st,title,sub){
+  if(calm()||!R3){toast(title,sub);if(!up)window.scrollTo(0,0);return}
   end();shut();const o=document.createElement("div");o.id="scena";o.setAttribute("role","status");
-  o.innerHTML='<div class="flash"></div><div class="who">'+pic+'</div><div class="dub"><span>0</span> <small>m</small></div><div class="kraj"><b>'+esc(title)+'</b>'+esc(sub)+'</div>';
+  o.innerHTML='<div class="who"></div><div class="flash"></div><div class="dub"><span>0</span> <small>m</small></div><div class="kraj"><b>'+esc(title)+'</b>'+esc(sub)+'</div>';
   document.body.appendChild(o);document.body.classList.add("dive");o.onclick=end;
-  const H=innerHeight,w=o.querySelector(".who"),T=3400,t0=performance.now(),num=o.querySelector(".dub span"),ph=w.offsetHeight||300,mid=Math.max(90,(H-ph)/2-10);
-  if(up)w.animate([{transform:"translateY("+(H+40)+"px) rotate(-6deg)"},{transform:"translateY("+(mid+30)+"px) rotate(3deg)",offset:.45,easing:"ease-in-out"},{transform:"translateY("+mid+"px) rotate(0)",offset:.75},{transform:"translateY("+(mid-16)+"px)"}],{duration:T,easing:"cubic-bezier(.2,.7,.3,1)",fill:"both"});
-  else w.animate([{transform:"translateY("+(-ph-60)+"px) rotate(-10deg)",easing:"cubic-bezier(.5,0,.9,.6)"},{transform:"translateY("+(mid+50)+"px) rotate(5deg)",offset:.2,easing:"cubic-bezier(.1,.8,.3,1)"},{transform:"translateY("+(mid-14)+"px) rotate(-3deg)",offset:.42,easing:"ease-in-out"},{transform:"translateY("+(mid+6)+"px) rotate(2deg)",offset:.75,easing:"ease-in-out"},{transform:"translateY("+mid+"px) rotate(0)"}],{duration:T,fill:"both"});
-  o.querySelector(".flash").animate(up?[{opacity:0},{opacity:0,offset:.62},{opacity:.65,offset:.72},{opacity:0}]:[{opacity:0},{opacity:0,offset:.13},{opacity:.6,offset:.17},{opacity:0,offset:.34},{opacity:0}],{duration:T});
-  o.querySelector(".kraj").animate([{opacity:0,transform:"translateY(26px)"},{opacity:1,transform:"none"}],{duration:500,delay:up?1300:1000,fill:"both",easing:"cubic-bezier(.2,1,.3,1)"});
-  tmr=[setTimeout(()=>bubbles(34),up?300:560),setTimeout(()=>bubbles(18),1500),setTimeout(end,T+250)];
+  const T=prvi?2900:2100,t0=performance.now(),num=o.querySelector(".dub span");prvi=false; // prvi put cijeli prizor, dalje kraći
+  R3.dive(o.querySelector(".who"),st,up,T).then(()=>{if(o.isConnected)end()});
+  o.querySelector(".flash").animate(up?[{opacity:0},{opacity:0,offset:.62},{opacity:.6,offset:.74},{opacity:0}]:[{opacity:0},{opacity:0,offset:.10},{opacity:.6,offset:.15},{opacity:0,offset:.32},{opacity:0}],{duration:T});
+  o.querySelector(".kraj").animate([{opacity:0,transform:"translateY(26px)"},{opacity:1,transform:"none"}],{duration:420,delay:T*.22,fill:"both",easing:"cubic-bezier(.2,1,.3,1)"});
+  tmr=[setTimeout(()=>bubbles(34),up?T*.1:T*.13),setTimeout(()=>bubbles(16),T*.45),setTimeout(end,T+1500)];
   try{if(navigator.vibrate)navigator.vibrate(up?40:[30,60,60])}catch(e){}
-  const f=now=>{if(!o.isConnected)return;const k=Math.min(1,Math.max(0,(now-t0-(up?0:500))/(T*.72))),e=1-Math.pow(1-k,2.4),m=up?1-e:e;forced=m*.92;num.textContent=(m*30>.5?"−":"")+Math.round(m*30);requestAnimationFrame(f)};requestAnimationFrame(f);
+  const f=now=>{if(!o.isConnected)return;const k=Math.min(1,Math.max(0,(now-t0-(up?0:T*.13))/(T*.82))),e=1-Math.pow(1-k,1.8),m=up?1-e:e;forced=m*.92;num.textContent=(m*30>.5?"−":"")+Math.round(m*30);requestAnimationFrame(f)};requestAnimationFrame(f);
 }
-function end(){const o=$("scena");tmr.forEach(clearTimeout);tmr=[];if(!o)return;o.remove();dep=forced==null?dep:forced;forced=null;document.body.classList.remove("dive");window.scrollTo(0,0);want=0}
+function end(){const o=$("scena");tmr.forEach(clearTimeout);tmr=[];if(!o)return;if(R3)R3.stop();o.remove();dep=forced==null?dep:forced;forced=null;document.body.classList.remove("dive");window.scrollTo(0,0);want=0}
 const kom=n=>n+" "+(n%10===1&&n%100!==11?"komad":"komada");
-const _so=saveOk;saveOk=function(name,n,ld,price){if(calm()){_so(name,n,ld,price);toast("Spremljeno: "+name,"");return}scene(false,kit,name+" zaranja",[n?kom(n):"",ld?"olovo i ostalo":"",price?"naplatiti "+fm(price):""].filter(Boolean).join(" · "))};
+const _so=saveOk;saveOk=function(name,n,ld,price){if(calm()){_so(name,n,ld,price);toast("Spremljeno: "+name,"");return}scene(false,kit||{},name+" zaranja",[n?kom(n):"",ld?"olovo i ostalo":"",price?"naplatiti "+fm(price):""].filter(Boolean).join(" · "))};
 drawFit();drawSea();
-window.moreUp=(name,n,tot,dmg)=>{scene(true,'<div class="sw" style="width:100%;margin:0">'+(swim(name)).replace("<svg ",'<svg style="width:100%;height:auto;transform:rotate(-24deg)" ')+'</div>',name+" izranja",[n+" "+(n===1?"stavka vraćena":"stavki vraćeno"),tot>0?"naplatiti "+fm(tot):"",dmg?"šteta zapisana":""].filter(Boolean).join(" · "))};
+window.moreUp=(name,n,tot,dmg)=>scene(true,R3?R3.FULL:{},name+" izranja",[n+" "+(n===1?"stavka vraćena":"stavki vraćeno"),tot>0?"naplatiti "+fm(tot):"",dmg?"šteta zapisana":""].filter(Boolean).join(" · "));
+document.body.dataset.tab=curTab;
+if(cBroken)fit.classList.add("crtez");else import("./ronilac.js").then(m=>{R3=m;m.mount($("r3"),z=>pickSheet(z));fit.classList.add("r3d");m.set(fitState());drawFit();if(curTab==="ret")drawSea()}).catch(e=>{console.warn("3D",e);fit.classList.add("crtez")});
 })();
