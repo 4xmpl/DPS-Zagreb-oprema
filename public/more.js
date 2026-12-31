@@ -207,5 +207,6 @@ const _so=saveOk;saveOk=function(name,n,ld,price){if(calm()){_so(name,n,ld,price
 drawFit();drawSea();
 window.moreUp=(name,n,tot,dmg)=>scene(true,R3?R3.FULL:{},name+" izranja",[n+" "+(n===1?"stavka vraćena":"stavki vraćeno"),tot>0?"naplatiti "+fm(tot):"",dmg?"šteta zapisana":""].filter(Boolean).join(" · "));
 document.body.dataset.tab=curTab;
-if(cBroken)fit.classList.add("crtez");else import("./ronilac.js").then(m=>{R3=m;m.mount($("r3"),z=>pickSheet(z));fit.classList.add("r3d");m.set(fitState());drawFit();if(curTab==="ret")drawSea()}).catch(e=>{console.warn("3D",e);fit.classList.add("crtez")});
+if(cBroken)fit.classList.add("crtez");else import("./ronilac.js").catch(()=>new Promise((ok,no)=>{ // testna verzija u zatvorenom okviru: isti kod kao obična skripta
+  const x=document.createElement("script");x.src="ronilac-paket.js";x.onload=()=>window.RONILAC?ok(window.RONILAC):no(new Error("paket"));x.onerror=()=>no(new Error("paket"));document.head.appendChild(x)})).then(m=>{R3=m;m.mount($("r3"),z=>pickSheet(z));fit.classList.add("r3d");m.set(fitState());drawFit();if(curTab==="ret")drawSea()}).catch(e=>{console.warn("3D",e);fit.classList.add("crtez")});
 })();
