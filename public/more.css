@@ -117,10 +117,8 @@ body[data-tab=out] .ov b{font-size:1.15rem}body[data-tab=out] .ov span{font-size
 #dock #save{width:auto!important;min-height:54px;padding:0 22px;border-radius:18px;font-size:1.05rem;box-shadow:none;flex:none}
 body[data-tab=out] main{padding-bottom:190px}
 #sheet .card{box-shadow:none}
-.spr{display:block;width:208px;height:104px;margin:0 auto -12px;background-size:800% 100%;animation:pliv 1.7s steps(8) infinite;filter:drop-shadow(0 8px 10px rgba(0,20,40,.35))}
-@keyframes pliv{to{background-position-x:114.2857%}}
-.sw.f .spr{transform:scaleX(-1)}.sw{width:226px}
-.sw.late .spr{filter:drop-shadow(0 0 14px rgba(255,90,70,.75))}
+.spr{display:block;width:208px;height:104px;margin:0 auto -12px}.sw.f .spr{transform:scaleX(-1)}.sw{width:226px}.sw .in2{will-change:transform}
+.sw.late .in2:before{content:"";position:absolute;left:0;right:0;top:-6px;height:112px;background:radial-gradient(closest-side,rgba(255,80,60,.5),transparent);z-index:-1}
 #late .msg{cursor:pointer;background:#5a1512e6;color:#fff;border:1px solid #ff8a78}#late .msg .sv{color:#ffc0b5}#late .msg:after{content:"Pokaži ↓";float:right;font-weight:650}
 #scena .who{inset:0;width:auto;margin:0}#scena .who canvas{width:100%;height:100%}
 #sugg{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -12px;padding:0 12px;scrollbar-width:none}#sugg>*{flex:0 0 auto;width:min(80%,330px);margin:0 0 12px;scroll-snap-align:center;padding:12px 14px;border-radius:18px}#sugg>:only-child{width:100%}

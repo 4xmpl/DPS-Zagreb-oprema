@@ -26,7 +26,7 @@ try{gl=cv.getContext("webgl",{alpha:false,antialias:false,powerPreference:"low-p
 }catch(e){console.warn("more",e.message);gl=null}
 cv.addEventListener("webglcontextlost",()=>{gl=null;cv.style.opacity=0});
 const light=()=>{const v=document.documentElement.dataset.theme;return v?v==="light":!matchMedia("(prefers-color-scheme:dark)").matches};
-function size(){const k=Math.min(.6,760/Math.max(innerWidth,innerHeight));cv.width=Math.max(2,Math.round(innerWidth*k));cv.height=Math.max(2,Math.round(innerHeight*k));if(gl)gl.viewport(0,0,cv.width,cv.height)}
+function size(){const k=Math.min(.5,600/Math.max(innerWidth,innerHeight));cv.width=Math.max(2,Math.round(innerWidth*k));cv.height=Math.max(2,Math.round(innerHeight*k));if(gl)gl.viewport(0,0,cv.width,cv.height)}
 function draw(now){if(!gl)return;gl.uniform2f(U.r,cv.width,cv.height);gl.uniform1f(U.t,(now/1000)%600+20);gl.uniform1f(U.d,dep);gl.uniform1f(U.l,light()?1:0);gl.drawArrays(gl.TRIANGLES,0,3)}
 function loop(now){requestAnimationFrame(loop);if(document.hidden||now-last<32||document.body.classList.contains("invmode"))return;last=now;dep=forced!=null?forced:dep+(want-dep)*.12;draw(now)}
 size();addEventListener("resize",()=>{size();draw(performance.now())});
@@ -167,7 +167,16 @@ const swim=n=>{const h=hue(n);return '<svg viewBox="0 0 172 78" aria-hidden="tru
  '<circle cx="136" cy="32" r="14" fill="#0c1a26"/><path d="M137 23H150Q153 31 149 38H138Z" fill="#7fe4fb" stroke="#fff" stroke-width="1.5"/><path d="M121 26C126 46 134 46 142 42" stroke="#05090d" stroke-width="3" fill="none"/>'+
  '<g fill="none" stroke="#e4fbff" stroke-width="1.5"><circle cx="150" cy="8" r="4"/><circle cx="143" cy="-4" r="3"/><circle cx="155" cy="-10" r="2.2"/></g></svg>'};
 const HUES=[205,168,268,338,14,42],hu=n=>HUES[hue(n)%HUES.length];
-const plivac=n=>R3&&curTab==="ret"?'<i class="spr" aria-hidden="true" style="background-image:url('+R3.strip(hu(n))+')"></i>':swim(n);
+const plivac=n=>R3&&curTab==="ret"?'<canvas class="spr" aria-hidden="true" width="'+R3.SW.w+'" height="'+R3.SW.h+'" data-hu="'+hu(n)+'"></canvas>':swim(n);
+/* plivači se crtaju svaki kadar iz gotovih sličica: samo oni koji su na ekranu */
+let plivaju=0;
+function pliva(now){plivaju=0;if(curTab!=="ret"||!R3)return;const L=[...sea.querySelectorAll("canvas.spr")];if(!L.length)return;plivaju=requestAnimationFrame(pliva);if(document.hidden||document.body.classList.contains("dive")||document.body.classList.contains("invmode"))return;
+  L.forEach(c=>R3.strip(+c.dataset.hu));const posao=R3.stripWork(3),W=R3.SW,H=innerHeight;
+  L.forEach((c,i)=>{const S=R3.strip(+c.dataset.hu);if(!S.done)return;const f=S.done<W.n||calm()?0:Math.floor(((now/1750+i*.37)%1)*W.n);if(c._f===f)return;
+    if(c._f!=null){const q=c.getBoundingClientRect();if(q.bottom<0||q.top>H)return}
+    c._f=f;const x=c._x||(c._x=c.getContext("2d"));x.clearRect(0,0,W.w,W.h);x.drawImage(S.c,(f%W.k)*W.w,Math.floor(f/W.k)*W.h,W.w,W.h,0,0,W.w,W.h)});
+  if(calm()&&!posao){cancelAnimationFrame(plivaju);plivaju=0}}
+const plivajte=()=>{if(!plivaju)plivaju=requestAnimationFrame(pliva)};
 function drawSea(){
   const g={};entries().forEach(x=>(g[x.holder]=g[x.holder]||[]).push(x));const all=Object.keys(g);
   const L=all.filter(n=>!retQ||ns(n).includes(ns(retQ))).map(n=>({n,i:retInfo(g[n]),c:g[n].length}));
@@ -175,7 +184,7 @@ function drawSea(){
   L.sort((a,b)=>z(a)-z(b)||a.i.late-b.i.late||(b.i.due?b.i.due.getTime():9e15)-(a.i.due?a.i.due.getTime():9e15)||a.n.localeCompare(b.n,"hr"));
   if(!L.length){sea.innerHTML='<div class="calm">'+(all.length?"Nema te osobe u moru.":"Svi su izronili.<small>Trenutno ništa nije posuđeno.</small>")+'</div>';return}
   let k=0;sea.innerHTML=[["Na vrijeme",""],["Rok je danas",""],["Kasne, tonu sve dublje","l"]].map(([t,c],zi)=>{const q=L.filter(x=>z(x)===zi);if(!q.length)return "";
-    return '<div class="pl '+c+'"><div class="zona '+c+'">'+t+'</div>'+q.map(x=>{const f=k++%2;return '<button type="button" class="sw'+(f?" f":"")+(x.i.late?" late":"")+'" data-w="'+esc(x.n)+'" style="margin-left:'+(f?"calc(100% - 226px)":"10px")+';'+(q.length>1&&k>1&&!(q[0]===x)?"margin-top:-34px;":"")+'"><span class="in2" style="--t:'+(4+k%3)+'s;--o:-'+(k*1.7).toFixed(1)+'s">'+plivac(x.n)+'<b>'+esc(x.n)+'</b><small>'+x.c+' '+(x.c===1?"komad":"komada")+(x.i.late?' · <em>kasni '+x.i.late+' d</em>':x.i.due?' · do '+x.i.due.toLocaleDateString("hr",{day:"numeric",month:"numeric"}):"")+(x.i.unpaid?'<br><strong>neplaćeno '+fm(x.i.unpaid)+'</strong>':"")+'</small></span></button>'}).join("")+'</div>'}).join("");
+    return '<div class="pl '+c+'"><div class="zona '+c+'">'+t+'</div>'+q.map(x=>{const f=k++%2;return '<button type="button" class="sw'+(f?" f":"")+(x.i.late?" late":"")+'" data-w="'+esc(x.n)+'" style="margin-left:'+(f?"calc(100% - 226px)":"10px")+';'+(q.length>1&&k>1&&!(q[0]===x)?"margin-top:-34px;":"")+'"><span class="in2" style="--t:'+(4+k%3)+'s;--o:-'+(k*1.7).toFixed(1)+'s">'+plivac(x.n)+'<b>'+esc(x.n)+'</b><small>'+x.c+' '+(x.c===1?"komad":"komada")+(x.i.late?' · <em>kasni '+x.i.late+' d</em>':x.i.due?' · do '+x.i.due.toLocaleDateString("hr",{day:"numeric",month:"numeric"}):"")+(x.i.unpaid?'<br><strong>neplaćeno '+fm(x.i.unpaid)+'</strong>':"")+'</small></span></button>'}).join("")+'</div>'}).join("");plivajte();
 }
 const only=()=>{if(who)$("rets").querySelectorAll(".card").forEach(c=>{const h=c.querySelector("[data-rtg]");if(h)c.style.display=h.dataset.rtg===who?"":"none"})};
 const _rr=renderRets;renderRets=function(){_rr();drawSea();if(who&&!busy&&!entries().some(x=>x.holder===who))shut();only()};

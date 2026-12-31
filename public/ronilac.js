@@ -119,12 +119,15 @@ function dive(el,st,up,dur){return new Promise(ok=>{
   if(k>=1&&!fin){fin=true;ok()}};
  end=()=>{act=null;root.position.set(0,0,0);root.rotation.order="XYZ";ry=0;vy=0;idle=performance.now();host=old;old.prepend(cv);size();G.uK.value=.16;const s=wait||held||{};wait=null;held=s;apply(s,true);if(!fin){fin=true;ok()}};go()})}
 let end=()=>{};
-/* sličice plivača za Povrat: 8 sličica zamaha u nizu */
-const cache={};const FULL={ODI:1,CIZ:1,gloves:1,PER:1,BCD:1,RE:1,MAS:1,boca:1};
-function strip(hue){if(cache[hue])return cache[hue];const n=8,w=300,h=150,c=document.createElement("canvas");c.width=w*n;c.height=h;const x=c.getContext("2d"),was={k:G.uK.value,b:G.uB.value.clone(),t:G.uT.value};const st={};for(const k in sets){st[k]=sets[k].on;const s=sets[k];s.g.visible=!!FULL[k];s.m.forEach(u=>u.value=0)}
- bb.forEach(b=>b.visible=false);const pr=r.getPixelRatio();r.setPixelRatio(1);r.setSize(w,h,false);const cc=cam.clone();cam.fov=20;cam.aspect=w/h;cam.position.set(0,.05,1.36/2/Math.tan(10*Math.PI/180));cam.lookAt(0,.05,0);cam.updateProjectionMatrix();
- const ps=root.position.clone(),q=root.rotation.clone();root.position.set(-.02,0,0);root.rotation.set(0,0,0);root.rotation.order="ZYX";root.rotation.set(0,1.12,-1.45);HD.uH.value.set(1,1,1);G.uB.value.setHSL(hue/360,.85,.36);G.uK.value=.42;
- for(let i=0;i<n;i++){G.uT.value=i/n*2*Math.PI/(1.4+G.uK.value*5);r.render(sc,cam);x.drawImage(cv,i*w,0)}
- G.uB.value.copy(was.b);G.uK.value=was.k;G.uT.value=was.t;root.rotation.order="XYZ";root.position.copy(ps);root.rotation.copy(q);for(const k in sets)sets[k].g.visible=st[k];HD.uH.value.set(+!!st.ODI,+!!st.CIZ,+!!st.gloves);cam.copy(cc);r.setPixelRatio(pr);size();return cache[hue]=c.toDataURL("image/webp",.9)}
+/* plivači za Povrat: cijeli zamah nogama u 40 sličica, izrađuje se malo po malo da ekran ne zastane */
+const cache={},FULL={ODI:1,CIZ:1,gloves:1,PER:1,BCD:1,RE:1,MAS:1,boca:1},SW={n:40,k:8,w:320,h:160};
+function strip(hue){return cache[hue]||(cache[hue]=(()=>{const c=document.createElement("canvas");c.width=SW.w*SW.k;c.height=SW.h*SW.n/SW.k;return {c,hue,done:0,x:c.getContext("2d")}})())}
+/* nacrtaj do m sličica; true dok još ima posla */
+function stripWork(m){const S=Object.values(cache).find(q=>q.done<SW.n);if(!S||act)return !!S;
+ const was={k:G.uK.value,b:G.uB.value.clone(),t:G.uT.value},st={},u0={};for(const k in sets){const q=sets[k];st[k]=q.g.visible;u0[k]=q.m.map(u=>u.value);q.g.visible=!!FULL[k];q.m.forEach(u=>u.value=0)}
+ const hd=HD.uH.value.clone(),bv=bb.map(b=>b.visible);bb.forEach(b=>b.visible=false);const pr=r.getPixelRatio();r.setPixelRatio(1);r.setSize(SW.w,SW.h,false);const cc=cam.clone();cam.fov=20;cam.aspect=SW.w/SW.h;cam.position.set(0,.05,1.36/2/Math.tan(10*Math.PI/180));cam.lookAt(0,.05,0);cam.updateProjectionMatrix();
+ const ps=root.position.clone(),q=root.rotation.clone();root.position.set(-.02,0,0);root.rotation.set(0,1.12,-1.45,"ZYX");HD.uH.value.set(1,1,1);G.uB.value.setHSL(S.hue/360,.85,.36);G.uK.value=.42;
+ for(let e=Math.min(SW.n,S.done+m);S.done<e;S.done++){G.uT.value=S.done/SW.n*2*Math.PI/(1.4+G.uK.value*5);r.render(sc,cam);S.x.drawImage(cv,(S.done%SW.k)*SW.w,Math.floor(S.done/SW.k)*SW.h)}
+ G.uB.value.copy(was.b);G.uK.value=was.k;G.uT.value=was.t;root.position.copy(ps);root.rotation.copy(q);for(const k in sets){sets[k].g.visible=st[k];sets[k].m.forEach((u,i)=>u.value=u0[k][i])}bb.forEach((b,i)=>b.visible=bv[i]);HD.uH.value.copy(hd);cam.copy(cc);r.setPixelRatio(pr);size();return true}
 r.compile(sc,cam);
-export {mount,set,spin,dive,strip,FULL};export const stop=()=>end();
+export {mount,set,spin,dive,strip,stripWork,SW,FULL};export const stop=()=>end();
