@@ -100,16 +100,6 @@ body.invmode .card{box-shadow:none}
 :root[data-theme="dark"]{--bg:#0a131d;--card:#13202d;--s1:#0d5f91;--s2:#0a3d63;--s3:#07243c;--sh:0 1px 2px rgba(0,0,0,.3),0 10px 24px -14px rgba(0,0,0,.8)}
 body{position:relative}
 main{position:relative}
-#sea{position:absolute;left:0;right:0;top:calc(-1*env(safe-area-inset-top,0px));height:calc(214px + env(safe-area-inset-top,0px));overflow:hidden;background:linear-gradient(175deg,var(--s1),var(--s2) 52%,var(--s3));pointer-events:none}
-#sea .ray{position:absolute;top:-40px;width:70px;height:300px;background:linear-gradient(rgba(255,255,255,.2),transparent 80%);transform:rotate(18deg);transform-origin:top;animation:ray 9s ease-in-out infinite alternate}
-#sea .wv{position:absolute;left:0;bottom:-1px;width:200%;height:34px;animation:wave 16s linear infinite;fill:var(--bg)}
-#sea .wv.b{height:46px;opacity:.28;animation-duration:25s;animation-direction:reverse}
-#sea .bu{position:absolute;bottom:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),transparent 45%);opacity:0;animation:bub 9s ease-in infinite}
-#sea .fish{position:absolute;top:92px;left:0;width:92px;height:44px;fill:#fff;opacity:.3;transform:translateX(-120px);animation:fish 34s linear 3s infinite}
-@keyframes ray{from{opacity:.35;transform:rotate(14deg)}to{opacity:.9;transform:rotate(23deg)}}
-@keyframes wave{to{transform:translateX(-50%)}}
-@keyframes bub{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:.8}70%{opacity:.55}100%{opacity:0;transform:translate(12px,-190px) scale(1.15)}}
-@keyframes fish{0%{transform:translate(-120px,0)}25%{transform:translate(28vw,-9px)}50%{transform:translate(58vw,6px)}70%,100%{transform:translate(calc(100vw + 20px),-6px)}}
 .top{border-bottom:0;margin:2px 0 0;padding:0 2px 4px;color:#fff}
 .top h1 img{filter:brightness(0) invert(1)}.top h1 .mu{color:rgba(255,255,255,.85)}
 .gear{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff;border-radius:14px}
@@ -142,12 +132,12 @@ nav #moreb{border-radius:20px;border:0;transform-origin:88% 100%;animation:pop .
 #ask{position:fixed;inset:0;z-index:250;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,22,38,.55);animation:fade .2s}
 #ask .card{max-width:380px;width:100%;margin:0;animation:pop .28s cubic-bezier(.22,1.2,.36,1)}
 @keyframes fade{from{opacity:0}}
-body.invmode #sea,body.invmode #ttl{display:none}body.invmode .top{margin-bottom:12px}
-@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}#sea .fish{display:none}}
+body.invmode #ttl{display:none}body.invmode .top{margin-bottom:12px}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="more.css">
 </head>
 <body class="simple">
-<div id="sea" aria-hidden="true"><i class="ray" style="left:12%"></i><i class="ray" style="left:46%;width:110px;animation-delay:-4s"></i><i class="ray" style="left:80%;animation-delay:-7s"></i><svg class="fish" viewBox="0 0 92 44"><g transform="matrix(-1 0 0 1 92 0)"><path d="M4 20c5-6 14-6 20 0 2-2 4-3 7-4-1 3-1 6 0 9-3-1-5-2-7-4-6 5-15 5-20-1z"/><path d="M34 8c5-6 14-6 20 0 2-2 4-3 7-4-1 3-1 6 0 9-3-1-5-2-7-4-6 5-15 5-20-1z"/><path d="M38 31c5-6 14-6 20 0 2-2 4-3 7-4-1 3-1 6 0 9-3-1-5-2-7-4-6 5-15 5-20-1z"/><path d="M62 20c5-6 14-6 20 0 2-2 4-3 7-4-1 3-1 6 0 9-3-1-5-2-7-4-6 5-15 5-20-1z"/></g></svg><i class="bu" style="left:8%;width:9px;height:9px;animation-delay:0s;animation-duration:9s"></i><i class="bu" style="left:22%;width:14px;height:14px;animation-delay:-3s;animation-duration:11s"></i><i class="bu" style="left:39%;width:7px;height:7px;animation-delay:-6s;animation-duration:8s"></i><i class="bu" style="left:57%;width:11px;height:11px;animation-delay:-1.5s;animation-duration:10s"></i><i class="bu" style="left:71%;width:17px;height:17px;animation-delay:-8s;animation-duration:13s"></i><i class="bu" style="left:86%;width:8px;height:8px;animation-delay:-4.5s;animation-duration:9s"></i><i class="bu" style="left:94%;width:12px;height:12px;animation-delay:-7s;animation-duration:12s"></i><svg class="wv b" viewBox="0 0 1200 40" preserveAspectRatio="none"><path d="M0 20 C75 4 150 4 225 18 S375 34 450 20 S525 6 600 20 C675 4 750 4 825 18 S975 34 1050 20 S1125 6 1200 20 V41 H0Z"/></svg><svg class="wv" viewBox="0 0 1200 40" preserveAspectRatio="none"><path d="M0 20 C75 4 150 4 225 18 S375 34 450 20 S525 6 600 20 C675 4 750 4 825 18 S975 34 1050 20 S1125 6 1200 20 V41 H0Z"/></svg></div>
 <main>
 <div id="invbar" class="hide"></div>
 <div class="top"><h1 style="display:flex;align-items:center;gap:10px"><img src="logo.png" alt="DPS Zagreb" style="height:30px;width:auto"><span class="mu" style="font-size:.95rem;font-weight:600">oprema</span></h1><button class="gear" id="gear" aria-label="Postavke"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button></div>
@@ -668,7 +658,7 @@ $("rets").onclick=async e=>{
   if(chg.some(x=>!(Number(dfee[x.k])>0)))return say("Upiši iznos naplaćene štete.");
   const fee=chg.reduce((a,x)=>a+(Number(dfee[x.k])||0),0);
   let tot=0;const bs=new Set(es.filter(x=>x.batch).map(x=>x.batch));
-  bs.forEach(b=>{if(entries().filter(x=>x.batch===b).every(x=>es.includes(x))){const l=logs.find(y=>y.action==="izdano"&&y.batch===b);if(l&&l.kind==="izlet")tot+=l.price||0}});
+  bs.forEach(b=>{if(entries().filter(x=>x.batch===b).every(x=>es.some(y=>y.k===x.k))){const l=logs.find(y=>y.action==="izdano"&&y.batch===b);if(l&&l.kind==="izlet"&&!l.paid)tot+=l.price||0}});
   const ms=msy[name]&&msy[name].on?msy[name]:null,mwhy=ms?(ms.why&&ms.why.length?ms.why:(ms.note&&ms.note.trim()?["drugo"]:[])):[];
   if(ms&&!mwhy.length){toast("Odaberi što je primjedba pri povratu","",true);const pn=document.querySelector("[data-mnote]");if(pn){const bx=pn.closest(".msg");if(bx){bx.scrollIntoView({block:"center",behavior:"smooth"});bx.animate([{boxShadow:"0 0 0 0 transparent"},{boxShadow:"0 0 0 2px var(--er)"},{boxShadow:"0 0 0 2px var(--er)"},{boxShadow:"0 0 0 0 transparent"}],{duration:3000})}}return}
   busy=true;
@@ -681,8 +671,9 @@ $("rets").onclick=async e=>{
       delete rsel[x.k];delete dsel[x.k];delete ddesc[x.k];delete dout[x.k];delete dchg[x.k];delete dfee[x.k];
     }
     await db.collection("log").add(Object.assign({ts:Date.now(),name,action:"vraćeno",codes:es.filter(x=>!x.lead).map(x=>x.k),lead:es.filter(x=>x.lead).map(x=>leadTxt(x.lead)).join("; "),trip:es[0].trip||"",kind:es[0].kind||"",days:es[0].days||0,batch:es[0].batch||0,dmg:dm,zaroni:nd},fee>0?{dmgFee:fee,dmgCharged:true,dmgTs:Date.now()}:{},mwhy.length?{mess:mwhy,messNote:(ms.note||"").trim()}:{}));
-    delete msy[name];bubbles(18);
-    toast("Vraćeno: "+name+" · "+es.length+" "+(es.length===1?"stavka":"stavki"),[tot>0?"Naplatiti "+fm(tot):"",dl.length?"šteta: "+dm.join("; "):"",fee>0?"šteta naplaćena "+fm(fee):""].filter(Boolean).join(" · "));
+    delete msy[name];
+    if(!window.moreUp)toast("Vraćeno: "+name+" · "+es.length+" "+(es.length===1?"stavka":"stavki"),[tot>0?"Naplatiti "+fm(tot):"",dl.length?"šteta: "+dm.join("; "):"",fee>0?"šteta naplaćena "+fm(fee):""].filter(Boolean).join(" · "));
+    busy=false;if(window.moreUp)moreUp(name,es.length,tot,dl.length>0);
     say("Vraćeno: "+es.length+" stavki ("+name+")."+(tot>0?" Naplatiti: "+fm(tot):"")+(dl.length?" Šteta: "+dm.join("; ")+".":"")+(fee>0?" Šteta naplaćena: "+fm(fee)+".":"")+(nd?" Zaroni +"+nd+" po komadu.":""));
   }catch(err){say("Greška pri spremanju ("+(err.code||"?")+").")}
   busy=false;
@@ -1946,5 +1937,6 @@ $("invbar").onclick=async e=>{if(e.target.closest("#inv-exit")){try{await window
   $("price").style.transformOrigin="left";enter($("p-out"));
 })();
 </script>
+<script src="more.js"></script>
 </body>
 </html>

@@ -27,6 +27,8 @@ sa `test/shim-test.js` umjesto `public/shim.js`, pa se objavi kao privatni Artif
 - 20.10.2026. **Inventar**: kartica "Dodaj opremu" zatvorena, otvara se klikom, zatvara se nakon uspješnog dodavanja.
 
 - 31.12.2026. **Novi izgled** (`public/index.html`, čeka dogovor nakon testne verzije): more u zaglavlju, naslov kartice, brojke koje dotječu, klizač u donjoj traci, inicijali osoba, sličice vrsta opreme, mjehurići nakon spremanja, povrata i naplate. Animacije se gase uz "smanji kretanje" na uređaju.
+- 31.12.2026. **Zaron** (`public/more.js`, `public/more.css`, zamjenjuje prvi pokušaj novog izgleda): živo more preko cijelog ekrana (WebGL), skrolanje je zaron, izdavanje dodirom na ronioca, povrat kao ljudi u moru (tko kasni, dublje je), prizor zarona/izrona nakon spremanja. Običan popis ostaje na jedan dodir.
+- 31.12.2026. Ispravak: pri povratu se nikad nije ispisalo "Naplatiti … €" (krivo uspoređivanje komada); sada se ispisuje samo ako posudba nije plaćena.
 - 31.12.2026. Potvrde (poništi izdavanje, obriši komad ili rezervni dio) su prozorčić u aplikaciji umjesto sustavskog. Ispravak: na mobitelu je unos u Prometu s prilogom bio stisnut.
 - 31.12.2026. Testna verzija: izmišljene posudbe, povrati, blagajna i primjer priloga; "vrati na početak" briše i testne priloge.
 
