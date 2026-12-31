@@ -19,7 +19,9 @@ body=body.replace("claude.use(","dpsApi.use(")
 assert "claude.use(" not in body
 # tijelo: klase s <body> prenosimo na omotač
 m = re.search(r'class="([^"]*)"', body_tag); cls = m.group(1) if m else ""
-page = '<meta name="claude:viewport-fit-sides" content="cover">\n' + head + '\n<script>document.body.className="' + cls + '"</script>\n' + body
+meta = '<meta name="claude:search" content="Testna verzija aplikacije za evidenciju posudbe ronilačke opreme. Izdavanje, povrat, naplata, inventar i blagajna rade na izmišljenim podacima u pregledniku.">'
+head = head.replace("</title>", "</title>\n" + meta, 1)
+page = '<!DOCTYPE html>\n<html lang="hr"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' + head + '</head>\n<body class="' + cls + '">\n' + body + '\n</body></html>\n'
 open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page)
 for f in ["logo.png", "favicon.png"]: shutil.copy(os.path.join(root, "public", f), out)
 shutil.copy(os.path.join(root, "test/shim-test.js"), out)

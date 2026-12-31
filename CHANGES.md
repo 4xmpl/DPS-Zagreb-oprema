@@ -26,6 +26,10 @@ sa `test/shim-test.js` umjesto `public/shim.js`, pa se objavi kao privatni Artif
 - 20.10.2026. **Povrat sa zatvorenim karticama**: kartica osobe prikazuje ime, broj komada, najraniji rok, KASNI N d i neplaćeno; klik otvara sve kao prije (uključujući "Vrati sve", samo na otvorenoj); poredak: najviše kasni, pa rok, pa ime; polje "Traži osobu…"; otvorena kartica ostaje otvorena pri osvježavanju, a automatski se otvara kad su označeni komadi ili šteta. Povijest nepromijenjena.
 - 20.10.2026. **Inventar**: kartica "Dodaj opremu" zatvorena, otvara se klikom, zatvara se nakon uspješnog dodavanja.
 
+- 31.12.2026. **Novi izgled** (`public/index.html`, čeka dogovor nakon testne verzije): more u zaglavlju, naslov kartice, brojke koje dotječu, klizač u donjoj traci, inicijali osoba, sličice vrsta opreme, mjehurići nakon spremanja, povrata i naplate. Animacije se gase uz "smanji kretanje" na uređaju.
+- 31.12.2026. Potvrde (poništi izdavanje, obriši komad ili rezervni dio) su prozorčić u aplikaciji umjesto sustavskog. Ispravak: na mobitelu je unos u Prometu s prilogom bio stisnut.
+- 31.12.2026. Testna verzija: izmišljene posudbe, povrati, blagajna i primjer priloga; "vrati na početak" briše i testne priloge.
+
 - Test verzija: PDF/CSV preuzimanje radi preko `downloads` mogućnosti Artifacta (test/shim-test.js; potvrda pri spremanju). Prava aplikacija se ne mijenja.
 
 - 10.11.2026. **Pojas za olovo automatski** (Izdavanje): čim se doda olovo, izbor se sam prebaci na "Olova + pojas"; kad se olovo vrati na 0, vraća se na bez pojasa. Ako se izbor ručno promijeni, ostaje kako je odabrano do kraja tog izdavanja. Prijedlog "isto kao zadnji put" zadržava pojas iz tog zapisa. Provjereno u jsdom simulaciji.

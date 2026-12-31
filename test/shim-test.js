@@ -1,7 +1,7 @@
 /* TESTNA zamjena za public/shim.js: ista sučelja (claude.use db/user/downloads),
    ali baza je lažna i živi samo u ovom pregledniku. Ne dira pravu aplikaciju. */
 (function () {
-  var KEY = "dpsTestDb-v2", COLS = ["items","lead","log","plans","svclog","config","stock","stockcnt","spare","fin","need"];
+  var KEY = "dpsTestDb-v3", COLS = ["items","lead","log","plans","svclog","config","stock","stockcnt","spare","fin","need"];
   var data = null, subs = {};
   function load() {
     try { var s = localStorage.getItem(KEY); if (s) { data = JSON.parse(s); return; } } catch (e) {}
@@ -9,7 +9,7 @@
     COLS.forEach(function (c) { data[c] = data[c] || {}; });
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
-  function today(off) { var d = new Date(); d.setDate(d.getDate() + (off || 0)); return d.toISOString().slice(0, 10); }
+  function today(off) { var d = new Date(); d.setDate(d.getDate() + (off || 0)); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function seed() {
     var d = {}; COLS.forEach(function (c) { d[c] = {}; });
     function add(prefix, type, n, sizes, extra) {
@@ -27,7 +27,38 @@
       { name: "Ivo Horvat", v: { RE: "x", BCD: "L", ODI: "L", CIZ: "43", MAS: "x", PER: "L/XL" } },
       { name: "Ana Kovač", v: { RE: "x", BCD: "S", ODI: "S", CIZ: "38", MAS: "x", PER: "S/M" } },
       { name: "Marko Perić", v: { RE: "x", BCD: "M", ODI: "M", CIZ: "42", MAS: "x", PER: "M/L" } } ] };
+    demo(d);
     return d;
+  }
+  /* izmišljene posudbe, povrati, blagajna i rezervni dijelovi, da se sve može odmah isprobati */
+  function demo(d) {
+    var DAY = 864e5, now = Date.now(), n = 0;
+    function out(name, off, trip, kind, days, due, codes, price, more) {
+      var b = now + off * DAY + (++n), o = Object.assign({ ts: b, batch: b, name: name, action: "izdano", codes: codes, lead: "", trip: trip, kind: kind, days: days, due: today(due), price: price, leadObj: null }, more || {});
+      d.log["t" + n] = o; return o;
+    }
+    function active(o) { o.codes.forEach(function (c) { Object.assign(d.items[c], { status: "out", holder: o.name, since: o.ts, trip: o.trip, kind: o.kind, days: o.days, due: o.due, batch: o.batch }); }); }
+    function back(o, off, more) { d.log["t" + (++n)] = Object.assign({ ts: now + off * DAY + n, name: o.name, action: "vraćeno", codes: o.codes, lead: "", trip: o.trip, kind: o.kind, days: o.days, batch: o.batch, dmg: [], zaroni: 2 }, more || {}); }
+    active(out("Luka Marić", -5, "Vikend Krk (test)", "izlet", 2, -2, ["RE01", "KP03", "ODI05", "CIZ06", "MAS01", "PER03"], 25));
+    active(out("Petra Novak", -1, "Čišćenje jezera (test)", "eko", 1, 2, ["ODI02", "CIZ03", "MAS02", "PER01"], 0));
+    active(out("Nikola Babić", -1, "Vikend Krk (test)", "izlet", 2, 1, ["RE04", "KP04", "ODI07", "MAS03", "PER06"], 25, { paid: true, paidTs: now - DAY }));
+    var a = out("Ivo Horvat", -40, "Izlet Vis (test)", "izlet", 2, -38, ["RE03", "KP04", "ODI06", "CIZ07"], 25, { paid: true, paidTs: now - 38 * DAY }); back(a, -38, { mess: ["nije isprano", "mokro / nije osušeno"], messNote: "odijelo puno pijeska" });
+    a = out("Marko Perić", -33, "Izlet Vis (test)", "izlet", 1, -32, ["RE05", "MAS04"], 7); back(a, -32, { dmg: ["MAS04 – puknut remen (servis)"] });
+    a = out("Ana Kovač", -20, "Tečaj OWD (test)", "tecaj", 2, -18, ["RE06", "KP01", "ODI01", "CIZ01"], 0); back(a, -18);
+    Object.assign(d.items.MAS04, { status: "servis", note: "Šteta: puknut remen (Marko Perić, test)" });
+    d.fin.start = { type: "start", amount: 180, date: today(-60), ts: now - 60 * DAY };
+    d.fin.demo1 = { type: "expense", cat: "servis", amount: 46.5, date: today(-12), desc: "O-ringovi i silikon (test)", ts: now - 12 * DAY, att: 1 };
+    d.fin.demo2 = { type: "income", amount: 50, date: today(-9), desc: "Uplata kluba (test)", ts: now - 9 * DAY };
+    d.spare.s1 = { name: "Remen za masku", ok: 4, repair: 0, note: "" }; d.spare.s2 = { name: "Čep za 1. stupanj", ok: 1, repair: 1, note: "" };
+  }
+  /* primjer priloga: nacrtan "račun" s jasnom oznakom da je izmišljen */
+  function demoImg() {
+    var c = document.createElement("canvas"), x = c.getContext("2d"); c.width = 600; c.height = 780;
+    x.fillStyle = "#fffef8"; x.fillRect(0, 0, 600, 780); x.fillStyle = "#223"; x.font = "bold 40px sans-serif"; x.fillText("PRIMJER RAČUNA", 60, 100);
+    x.font = "26px sans-serif"; x.fillStyle = "#a33"; x.fillText("izmišljeno, samo za test", 60, 145); x.fillStyle = "#223";
+    [["O-ringovi, set", "28,50 €"], ["Silikonska mast", "18,00 €"]].forEach(function (r, i) { x.fillText(r[0], 60, 250 + i * 60); x.fillText(r[1], 420, 250 + i * 60); });
+    x.fillRect(60, 360, 480, 3); x.font = "bold 32px sans-serif"; x.fillText("Ukupno", 60, 420); x.fillText("46,50 €", 405, 420);
+    return c.toDataURL("image/jpeg", .85);
   }
   load();
   function snap(col, s) {
@@ -78,7 +109,7 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
   } };
   window.dpsAtt = {
-    get: function (id) { return Promise.resolve().then(function () { try { var o = JSON.parse(localStorage.getItem("dpsTestAtt") || "{}"); return o[id] || []; } catch (e) { return []; } }); },
+    get: function (id) { return Promise.resolve().then(function () { try { var o = JSON.parse(localStorage.getItem("dpsTestAtt") || "{}"); return o[id] || (id === "demo1" ? [demoImg()] : []); } catch (e) { return []; } }); },
     set: function (id, imgs) { return Promise.resolve().then(function () {
       if (invOn) throw Object.assign(new Error("Inventura je u tijeku."), { code: "inventura" });
       var o = {}; try { o = JSON.parse(localStorage.getItem("dpsTestAtt") || "{}"); } catch (e) {}
@@ -93,11 +124,11 @@
   /* oznaka TESTNA VERZIJA + resetiranje podataka */
   function banner() {
     var b = document.createElement("div");
-    b.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:200;background:#b86a00;color:#fff;font:600 12px system-ui;padding:3px 8px;text-align:center;padding-top:calc(3px + env(safe-area-inset-top,0px))";
-    b.innerHTML = 'TESTNA VERZIJA – lažni podaci, pravu aplikaciju ne dira · <a href="#" id="dpsReset" style="color:#fff">poništi testne podatke</a> · <a href="#" id="dpsDep" style="color:#fff">pogled zamjenika</a>';
-    document.body.appendChild(b); document.body.style.paddingTop = "26px";
-    document.getElementById("dpsDep").onclick = function (e) { e.preventDefault(); var on = document.body.classList.toggle("simple"); try { localStorage.setItem("dpsSimple", on ? "1" : "0"); } catch (x) {} };
-    document.getElementById("dpsReset").onclick = function (e) { e.preventDefault(); try { localStorage.removeItem(KEY); } catch (x) {} location.reload(); };
+    b.style.cssText = "position:relative;z-index:5;background:#b85c00;color:#fff;font:600 12px/1.4 system-ui;padding:5px 8px;text-align:center";
+    b.innerHTML = 'TEST · izmišljeni podaci · <a href="#" id="dpsReset" style="color:#fff">vrati na početak</a> · <a href="#" id="dpsDep" style="color:#fff">pogled zamjenika</a>';
+    document.body.prepend(b);
+    document.getElementById("dpsDep").onclick = function (e) { e.preventDefault(); var c = document.getElementById("simple"); c.checked = !c.checked; c.onchange(); e.target.textContent = c.checked ? "pogled vlasnika" : "pogled zamjenika"; };
+    document.getElementById("dpsReset").onclick = function (e) { e.preventDefault(); try { [KEY, "dpsTestAtt", "dpsTestInv", "dpsSimple"].forEach(function (k) { localStorage.removeItem(k); }); } catch (x) {} location.reload(); };
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", banner); else banner();
   /* postavke ⚙️ (u pravoj shimi dodaje sigurnosnu kopiju) – ovdje nepotrebno */
